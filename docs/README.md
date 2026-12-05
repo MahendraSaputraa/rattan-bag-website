@@ -160,7 +160,7 @@ Pembangunan dipecah menjadi **7 Phase** berurutan agar risiko jadwal 5 minggu im
 | **Phase 4** | [phase-4-reseller-partnership-and-calculator.md](./phase-4-reseller-partnership-and-calculator.md) | Minggu 9 (Awal) | Seksi Kemitraan Reseller, Service `ResellerPriceCalculator`, komponen Livewire `ResellerCalculator`, & CTA WhatsApp kemitraan. | `[x]` Selesai |
 | **Phase 5** | [phase-5-visit-tracking-and-analytics-dashboard.md](./phase-5-visit-tracking-and-analytics-dashboard.md) | Minggu 9–10 | **5A (Wajib):** `TrackVisit`, JS heartbeat 15s + `sendBeacon`, `visits:prune`, Widget & `VisitResource`. **5B (Opsional Jadwal):** `page_views` & Produk Terpopuler. | `[x]` Selesai |
 | **Phase 6** | [phase-6-testing-security-and-qa.md](./phase-6-testing-security-and-qa.md) | Minggu 11–13 | Unit/Feature tests, 40 skenario Black-Box, 10 skenario Reseller & Stok, 8 uji keamanan, 4 matriks responsif, SUS (10 responden), & 10 tugas UAT mitra. | `[x]` Selesai (Otomatis & Keamanan Lulus; Siap SUS/UAT Mitra) |
-| **Phase 7** | [phase-7-deployment-handover-and-academic-alignment.md](./phase-7-deployment-handover-and-academic-alignment.md) | Minggu 14–16 | Deployment hosting, cron scheduler, pembersihan data demo, panduan mitra & SOP stok, revisi proposal & persiapan sidang. | `[ ]` Belum Dimulai |
+| **Phase 7** | [phase-7-deployment-handover-and-academic-alignment.md](./phase-7-deployment-handover-and-academic-alignment.md) | Minggu 14–16 | Deployment hosting, cron scheduler, pembersihan data demo, panduan mitra & SOP stok, revisi proposal & persiapan sidang. | `[x]` Selesai (Siap Deploy & Sidang) |
 
 ---
 

@@ -48,7 +48,7 @@ class TrackVisit
                 'last_active_at' => $now,
                 'duration_seconds' => 0,
                 'page_count' => 1,
-                'landing_page' => '/' . ltrim($request->path(), '/'),
+                'landing_page' => '/'.ltrim($request->path(), '/'),
                 'locale' => app()->getLocale(),
                 'device_type' => UserAgentParser::deviceType($request->userAgent()),
                 'is_bot' => false,
@@ -69,7 +69,7 @@ class TrackVisit
             $pageView = PageView::query()->create([
                 'visit_id' => $visit->id,
                 'product_id' => $productId,
-                'page_url' => '/' . ltrim($request->path(), '/'),
+                'page_url' => '/'.ltrim($request->path(), '/'),
                 'viewed_at' => $now,
                 'duration_seconds' => 0,
             ]);

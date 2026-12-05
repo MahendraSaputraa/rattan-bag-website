@@ -106,7 +106,7 @@ class Phase1DatabaseFoundationTest extends TestCase
         $pageView = PageView::query()->create([
             'visit_id' => $visit->id,
             'product_id' => $product->id,
-            'page_url' => '/id/produk/' . $product->slug,
+            'page_url' => '/id/produk/'.$product->slug,
             'viewed_at' => now(),
             'duration_seconds' => 30,
         ]);

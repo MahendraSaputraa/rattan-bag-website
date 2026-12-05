@@ -13,7 +13,7 @@ class PublicHelper
         $base = "https://wa.me/{$number}";
 
         if (filled($message)) {
-            return $base . '?text=' . rawurlencode($message);
+            return $base.'?text='.rawurlencode($message);
         }
 
         return $base;
@@ -29,7 +29,7 @@ class PublicHelper
             array_unshift($segments, $targetLocale);
         }
 
-        $path = '/' . implode('/', $segments);
+        $path = '/'.implode('/', $segments);
         $query = $request->getQueryString();
 
         return $query ? "{$path}?{$query}" : $path;

@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\ResellerPriceCalculator;
 use App\Support\PublicHelper;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -64,7 +65,7 @@ class ResellerCalculator extends Component
                     'quantity.min' => __('ui.reseller.validation_qty_min'),
                 ]
             );
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $this->estimate = null;
             throw $e;
         }
@@ -93,7 +94,7 @@ class ResellerCalculator extends Component
             return PublicHelper::whatsappUrl(__('ui.catalog.wa_general_message'));
         }
 
-        $totalFormatted = 'Rp ' . number_format($this->estimate['total_estimate'], 0, ',', '.');
+        $totalFormatted = 'Rp '.number_format($this->estimate['total_estimate'], 0, ',', '.');
         $message = __('ui.reseller.wa_reseller_message', [
             'product' => $this->estimate['product_name'],
             'qty' => $this->estimate['quantity'],

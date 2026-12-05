@@ -39,7 +39,7 @@ class Phase5VisitTrackingAndAnalyticsTest extends TestCase
         $this->assertDatabaseCount('page_views', 1);
 
         $this->withHeader('User-Agent', self::BROWSER_UA)
-            ->get('/id/produk/' . $product->slug)
+            ->get('/id/produk/'.$product->slug)
             ->assertOk();
 
         $visit = Visit::query()->firstOrFail();

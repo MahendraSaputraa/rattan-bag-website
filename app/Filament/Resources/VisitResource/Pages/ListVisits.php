@@ -19,7 +19,7 @@ class ListVisits extends ListRecords
                 ->label('Ekspor CSV')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(function (): StreamedResponse {
-                    $filename = 'riwayat-kunjungan-' . now()->format('Y-m-d') . '.csv';
+                    $filename = 'riwayat-kunjungan-'.now()->format('Y-m-d').'.csv';
 
                     return response()->streamDownload(function (): void {
                         $handle = fopen('php://output', 'w');

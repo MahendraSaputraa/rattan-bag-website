@@ -10,7 +10,7 @@ class DailyVisitsChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $heading = 'Tren Kunjungan 14 Hari Terakhir';
 

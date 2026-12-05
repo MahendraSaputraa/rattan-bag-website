@@ -14,13 +14,13 @@ class ProductFactory extends Factory
 {
     public function definition(): array
     {
-        $nameId = 'Tas Rotan ' . fake()->unique()->words(2, true);
+        $nameId = 'Tas Rotan '.fake()->unique()->words(2, true);
 
         return [
             'category_id' => Category::factory(),
-            'slug' => Str::slug($nameId) . '-' . fake()->unique()->numberBetween(100, 999),
+            'slug' => Str::slug($nameId).'-'.fake()->unique()->numberBetween(100, 999),
             'name_id' => $nameId,
-            'name_en' => 'Rattan Bag ' . fake()->words(2, true),
+            'name_en' => 'Rattan Bag '.fake()->words(2, true),
             'description_id' => fake()->paragraph(2),
             'description_en' => fake()->paragraph(2),
             'cultural_narrative_id' => fake()->paragraph(3),

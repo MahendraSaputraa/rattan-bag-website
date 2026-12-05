@@ -13,7 +13,7 @@ Route::get('/', function () {
         $locale = 'id';
     }
 
-    return redirect()->to('/' . $locale);
+    return redirect()->to('/'.$locale);
 });
 
 Route::post('/visit/ping', [VisitPingController::class, 'store'])

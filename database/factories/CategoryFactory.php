@@ -13,12 +13,12 @@ class CategoryFactory extends Factory
 {
     public function definition(): array
     {
-        $name = 'Tas ' . fake()->unique()->words(2, true);
+        $name = 'Tas '.fake()->unique()->words(2, true);
 
         return [
-            'slug' => Str::slug($name) . '-' . fake()->unique()->numberBetween(100, 999),
+            'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 999),
             'name_id' => $name,
-            'name_en' => $name . ' (EN)',
+            'name_en' => $name.' (EN)',
         ];
     }
 }

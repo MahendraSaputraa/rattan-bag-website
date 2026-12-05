@@ -86,13 +86,13 @@ class Phase3PublicCatalogAndBilingualTest extends TestCase
         $this->get('/id/produk/tas-rotan-unik')
             ->assertOk()
             ->assertSee('Tas Rotan Unik')
-            ->assertSee('https://wa.me/6281238409120?text=' . rawurlencode('Halo Bali Beli Handycraft, saya ingin memesan / menanyakan ketersediaan produk "Tas Rotan Unik".'));
+            ->assertSee('https://wa.me/6281238409120?text='.rawurlencode('Halo Bali Beli Handycraft, saya ingin memesan / menanyakan ketersediaan produk "Tas Rotan Unik".'));
 
         $this->get('/en/produk/tas-rotan-unik')
             ->assertOk()
             ->assertSee('Tas Rotan Unik')
             ->assertSee('Deskripsi unik Indonesia.')
-            ->assertSee('https://wa.me/6281238409120?text=' . rawurlencode('Hello Bali Beli Handycraft, I would like to order / ask about the availability of "Tas Rotan Unik".'));
+            ->assertSee('https://wa.me/6281238409120?text='.rawurlencode('Hello Bali Beli Handycraft, I would like to order / ask about the availability of "Tas Rotan Unik".'));
     }
 
     public function test_about_contact_and_privacy_pages_render_in_both_languages(): void

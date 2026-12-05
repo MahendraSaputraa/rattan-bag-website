@@ -17,9 +17,9 @@ class VisitResource extends Resource
 {
     protected static ?string $model = Visit::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-chart-bar';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Analitik Kunjungan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Analitik Kunjungan';
 
     protected static ?string $modelLabel = 'Riwayat Kunjungan';
 

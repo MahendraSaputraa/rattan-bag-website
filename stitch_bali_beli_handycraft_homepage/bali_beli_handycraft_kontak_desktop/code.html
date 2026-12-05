@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak — Bali Beli Handycraft</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FFFBF5',
+        'surface-alt': '#F3E9DC',
+        'on-surface': '#4A2F1B',
+        'primary': '#8B5E3C',
+        'on-primary': '#FFFFFF',
+        'accent': '#C8A27A',
+        'footer': '#4A2F1B',
+        'on-footer': '#FFFBF5',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '32px',
+        'gutter-xl': '48px',
+        'section': '96px',
+        'section-lg': '120px',
+        'section-xl': '140px',
+        'section-mobile': '56px',
+        'page-margin': '64px',
+        'page-margin-xl': '80px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['92px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-story': ['80px', { lineHeight: '86px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-story-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-page': ['72px', { lineHeight: '78px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-page-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-legal': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-legal-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-xl': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-legal': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-reading': ['18px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-xl': ['18px', { lineHeight: '31px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-caps': ['13px', { lineHeight: '18px', letterSpacing: '2px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header (identical shell to homepage, Kontak active) -->
+    <header class="w-full border-b border-accent bg-surface">
+      <div class="max-w-[1440px] mx-auto px-page-margin-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#beranda" class="font-headline text-headline-md text-on-surface whitespace-nowrap" data-design-text-token="headline-md">
+          Bali Beli Handycraft
+        </a>
+
+        <nav aria-label="Navigasi utama" class="flex items-center gap-gutter-lg">
+          <a href="#beranda" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Beranda</a>
+          <a href="#tentang-kami" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Tentang Kami</a>
+          <a href="#produk" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Produk</a>
+          <a href="#kontak" class="font-label text-label-lg text-on-surface border-b border-primary pb-0.5" data-design-text-token="label-lg">Kontak</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-1.5 font-label text-label-sm text-on-surface" aria-label="Pilihan bahasa">
+            <button type="button" class="text-on-surface font-medium" data-design-text-token="label-sm">ID</button>
+            <span class="text-accent" aria-hidden="true">/</span>
+            <button type="button" class="text-primary transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-sm">EN</button>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <a href="https://wa.me/6281238409120" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center border border-primary text-primary px-4 py-2 rounded-sm font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-lg">Hubungi Kami</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. Asymmetric Two-Column Hero (Full viewport height) -->
+      <section class="w-full bg-surface">
+        <div class="w-full min-h-[820px] flex items-stretch">
+          <!-- Left 45% -->
+          <div class="w-[45%] pl-page-margin-xl pr-gutter-xl py-gutter-xl flex flex-col justify-center items-start gap-gutter-md">
+            <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+              Kontak
+            </span>
+
+            <h1 data-component-id="typography-display-xl" data-component-type="typography" data-component-variant="display" data-design-text-token="display-xl" class="font-display text-display-xl text-on-surface text-balance">
+              Mari berbincang
+            </h1>
+
+            <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+              Tanyakan ketersediaan stok, ukuran tas, atau rencana pemesanan khusus langsung dengan pemilik bengkel kami.
+            </p>
+
+            <div class="pt-gutter-sm flex flex-col items-start gap-gutter-sm">
+              <!-- COMPONENT: button-primary -->
+              <a href="https://wa.me/6281238409120" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center bg-primary text-on-primary px-8 py-4 rounded-sm font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span data-design-text-token="label-lg">Chat via WhatsApp</span>
+              </a>
+
+              <p class="font-label text-label-sm text-primary" data-design-text-token="label-sm">
+                Biasanya kami membalas dalam beberapa jam.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right 55% edge-to-edge bleed -->
+          <div class="w-[55%] bg-surface-alt">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrACc6HU39bl0qUzuNjpzW-blvwoU1S-ZVOrQ4tXSwxSy7HWM42gR_NLkdwwSMkLyjQQQ3_9m_YLqh48boeDLxJqTUS63-ELXYU1gcK9jBYOaLY3phCYW4seARqklMxHMbGlmLys2TB9iXTRdDey_9idNCrSuSmOzsqQsliuh95F6loJyjbxS2VRnyoZygQ9n9wAJXchVEMyK85U0XdIeq6A67Mj00QdvjoH64_Dp-9riCC3uF0Bsvd8cT5RY_Hy" alt="Suasana bengkel kerajinan rotan Bali dengan tas ata tergantung rapi di dinding krem" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Contact Details on #F3E9DC: 3 columns separated by thin #C8A27A vertical lines -->
+      <section class="w-full bg-surface-alt py-section-lg">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+          <div class="grid grid-cols-3">
+            <!-- Column 1: Alamat -->
+            <div class="border-r border-accent pr-gutter-xl flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+                Alamat
+              </span>
+              <p class="font-body text-body-xl text-on-surface text-pretty" data-design-text-token="body-xl">
+                Jl. Raya Kerajinan No. 42, Bali 80571
+              </p>
+              <p class="font-body text-body-xl text-on-surface/80 text-pretty" data-design-text-token="body-xl">
+                Kunjungan bengkel dengan janji temu terlebih dahulu.
+              </p>
+            </div>
+
+            <!-- Column 2: Jam buka -->
+            <div class="border-r border-accent px-gutter-xl flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+                Jam buka
+              </span>
+              <p class="font-body text-body-xl text-on-surface tabular-nums" data-design-text-token="body-xl">
+                Senin – Sabtu, 09.00 – 17.00 WITA
+              </p>
+              <p class="font-body text-body-xl text-on-surface/80" data-design-text-token="body-xl">
+                Hari Minggu &amp; libur nasional tutup.
+              </p>
+            </div>
+
+            <!-- Column 3: Terhubung -->
+            <div class="pl-gutter-xl flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+                Terhubung
+              </span>
+              <a href="https://wa.me/6281238409120" class="font-body text-body-xl text-on-surface border-b border-accent pb-0.5 w-fit tabular-nums transition-colors duration-state-change ease-state-change hover:border-primary" data-design-text-token="body-xl">
+                WhatsApp: +62 812-3840-9120
+              </a>
+              <a href="https://instagram.com/balibelihandycraft" class="font-body text-body-xl text-on-surface border-b border-accent pb-0.5 w-fit transition-colors duration-state-change ease-state-change hover:border-primary" data-design-text-token="body-xl">
+                Instagram: @balibelihandycraft
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Calm closing statement in Fraunces at ~40px -->
+      <section class="w-full bg-surface py-section-lg">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl flex flex-col items-start gap-gutter-md">
+          <p class="font-headline text-headline-xl text-on-surface max-w-[780px] text-balance" data-design-text-token="headline-xl">
+            Untuk pemesanan lebih dari 20 unit, lihat Kemitraan Reseller.
+          </p>
+
+          <!-- COMPONENT: button-tertiary -->
+          <a href="#kemitraan-reseller" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-block font-label text-label-lg text-primary border-b border-accent pb-1 transition-colors duration-state-change ease-state-change hover:border-primary">
+            <span data-design-text-token="label-lg">Pelajari Kemitraan Reseller</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 4. Footer (identical to homepage) -->
+    <footer id="kontak" class="w-full bg-footer text-on-footer py-gutter-xl">
+      <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+        <div class="pb-gutter-xl border-b border-accent/40">
+          <div class="mb-gutter-xl">
+            <span class="font-display text-display-md text-on-footer" data-design-text-token="display-md">
+              Bali Beli Handycraft
+            </span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-gutter-lg">
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Navigasi</span>
+              <a href="#beranda" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Beranda</a>
+              <a href="#tentang-kami" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Tentang Kami</a>
+              <a href="#produk" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Produk</a>
+              <a href="#kontak" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Kontak</a>
+            </div>
+
+            <div class="col-span-4 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Kontak</span>
+              <p class="font-body text-body-md text-on-footer/90" data-design-text-token="body-md">
+                Jl. Raya Kerajinan No. 42, Bali 80571
+              </p>
+              <p class="font-body text-body-md text-on-footer/90" data-design-text-token="body-md">
+                halo@balibelihandycraft.id
+              </p>
+            </div>
+
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">WhatsApp</span>
+              <a href="https://wa.me/6281238409120" class="font-body text-body-md text-on-footer underline underline-offset-4 decoration-accent w-fit" data-design-text-token="body-md">
+                +62 812-3840-9120
+              </a>
+              <span class="font-body text-body-md text-on-footer/75" data-design-text-token="body-md">
+                Senin – Sabtu, 09.00 – 17.00 WITA
+              </span>
+            </div>
+
+            <div class="col-span-2 flex flex-col items-end justify-start">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Bahasa</span>
+              <div class="flex items-center gap-1.5 font-label text-label-sm text-on-footer" aria-label="Pilihan bahasa">
+                <button type="button" class="text-on-footer font-medium" data-design-text-token="label-sm">ID</button>
+                <span class="text-accent" aria-hidden="true">/</span>
+                <button type="button" class="text-on-footer/70 hover:text-on-footer" data-design-text-token="label-sm">EN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md flex items-center justify-between">
+          <p class="font-label text-label-sm text-on-footer/80" data-design-text-token="label-sm">
+            © 2026 Bali Beli Handycraft. Seluruh hak cipta dilindungi.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produk — Bali Beli Handycraft</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FFFBF5',
+        'surface-alt': '#F3E9DC',
+        'on-surface': '#4A2F1B',
+        'primary': '#8B5E3C',
+        'on-primary': '#FFFFFF',
+        'accent': '#C8A27A',
+        'footer': '#4A2F1B',
+        'on-footer': '#FFFBF5',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '32px',
+        'gutter-xl': '48px',
+        'section': '96px',
+        'section-lg': '120px',
+        'section-xl': '140px',
+        'section-mobile': '56px',
+        'page-margin': '64px',
+        'page-margin-xl': '80px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['92px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-story': ['80px', { lineHeight: '86px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-story-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-page': ['72px', { lineHeight: '78px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-page-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-legal': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-legal-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-xl': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-legal': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-reading': ['18px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-xl': ['18px', { lineHeight: '31px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-caps': ['13px', { lineHeight: '18px', letterSpacing: '2px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header (identical shell to homepage, Produk active) -->
+    <header class="w-full border-b border-accent bg-surface">
+      <div class="max-w-[1440px] mx-auto px-page-margin-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#beranda" class="font-headline text-headline-md text-on-surface whitespace-nowrap" data-design-text-token="headline-md">
+          Bali Beli Handycraft
+        </a>
+
+        <nav aria-label="Navigasi utama" class="flex items-center gap-gutter-lg">
+          <a href="#beranda" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Beranda</a>
+          <a href="#tentang-kami" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Tentang Kami</a>
+          <a href="#produk" class="font-label text-label-lg text-on-surface border-b border-primary pb-0.5" data-design-text-token="label-lg">Produk</a>
+          <a href="#kontak" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Kontak</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-1.5 font-label text-label-sm text-on-surface" aria-label="Pilihan bahasa">
+            <button type="button" class="text-on-surface font-medium" data-design-text-token="label-sm">ID</button>
+            <span class="text-accent" aria-hidden="true">/</span>
+            <button type="button" class="text-primary transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-sm">EN</button>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <a href="https://wa.me/6281238409120" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center border border-primary text-primary px-4 py-2 rounded-sm font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-lg">Hubungi Kami</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. Page Intro -->
+      <section class="w-full bg-surface pt-section-lg pb-gutter-xl">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl flex flex-col items-start gap-gutter-md">
+          <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+            Koleksi
+          </span>
+
+          <h1 data-component-id="typography-display-page" data-component-type="typography" data-component-variant="display" data-design-text-token="display-page" class="font-display text-display-page text-on-surface">
+            Produk
+          </h1>
+
+          <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+            Kumpulan tas rotan dan ata anyaman tangan yang dikerjakan perlahan oleh perajin keluarga kami di Bali.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. Quiet Toolbar + 3. Product Grid + 4. Pagination -->
+      <section class="w-full bg-surface pb-section-lg">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+
+          <!-- Quiet Toolbar -->
+          <div class="flex items-end justify-between gap-gutter-lg border-b border-accent pb-gutter-md mb-gutter-xl">
+            <div class="w-[300px]">
+              <label for="search-produk" class="sr-only">Cari produk</label>
+              <input id="search-produk" type="search" placeholder="Cari produk..." class="w-full border-0 border-b border-accent bg-transparent px-0 py-2 font-body text-body-xl text-on-surface placeholder:text-primary/70 focus:border-primary focus:ring-0">
+            </div>
+
+            <nav aria-label="Filter kategori produk" class="flex items-center gap-gutter-lg">
+              <button type="button" data-filter="semua" class="filter-link font-label text-label-lg text-on-surface border-b border-primary pb-1" data-design-text-token="label-lg">Semua</button>
+              <button type="button" data-filter="tas-selempang" class="filter-link font-label text-label-lg text-primary pb-1 transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-lg">Tas Selempang</button>
+              <button type="button" data-filter="tas-tangan" class="filter-link font-label text-label-lg text-primary pb-1 transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-lg">Tas Tangan</button>
+              <button type="button" data-filter="tas-bulat" class="filter-link font-label text-label-lg text-primary pb-1 transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-lg">Tas Bulat</button>
+              <button type="button" data-filter="clutch" class="filter-link font-label text-label-lg text-primary pb-1 transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-lg">Clutch</button>
+            </nav>
+          </div>
+
+          <!-- 3. Product Grid: 12 items, 3 columns, every 6th item spans 2 columns -->
+          <div id="produk-grid" class="grid grid-cols-3 gap-x-gutter-lg gap-y-gutter-xl">
+
+            <!-- Item 1 -->
+            <a href="#produk-ata-bulat" data-category="tas-bulat" data-name="tas ata bulat klasik" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDLns0qoRNZC_VqH-azsAGqnypmVAAXA6EeIgl6U-safCkw9Nj-_35cedeEdLOnAaWaDijOQ3wW_sQWj9jIF7N1BL76eKNBshwOUhT8BBtEm4uHK7pivF9tFStiNm8b6ic8AwrpKu1-vjIlzNnnxoVNkgHphQ2Rn6D15Jzz3YxSHZSv5xakLvU4XZW7ZaHnT3Rpp3nNLTeH-YCpdV8HP3KVki3Tmcohmb91c4UsrgBGlfDwuMnQSo" alt="Tas Ata Bulat Klasik anyaman tangan Bali di atas kain linen krem" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Ata Bulat Klasik</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 185.000</span>
+              </div>
+            </a>
+
+            <!-- Item 2 -->
+            <a href="#produk-tote-lontar" data-category="tas-tangan" data-name="tas jinjing anyaman lontar" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCCCnxiah0xVNRmmcngCQxVm0LZtq6b07tslh6ItSjHp7PxYE3paZ_A5sv8sZJQ5z3aeAhApHmIu1W4sK9NA9lfd-4CKZ87auZnp3v_cD7jtIy6-655x5LL2lP7dADVJhmt_6LfZf27lj6xzaPw9elOZ1_F0qLDKeDO3xH6XXKOsabSBuId2JMy0N8x2vgDxaN0mTur6Tgi9lG_qqd5xhDK4fa1xQsbF8Zd_ha8sK11zHelzcRrL2wR" alt="Tas Jinjing Anyaman Lontar berstruktur persegi di atas batu travertine" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Jinjing Anyaman Lontar</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 265.000</span>
+              </div>
+            </a>
+
+            <!-- Item 3 (Out of stock: faded photo + Habis) -->
+            <a href="#produk-kotak-halus" data-category="clutch" data-name="tas kotak anyam halus" data-component-id="card-interactive-out-of-stock" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrApkGPb8IpPepUkcDV7WpkUVydLotxaiuYPv5c6atOG9F48PNU5kG6WxcE-RWyS0E2lHHgM5zjSFqVHhgbdwKpUssLIXrYCuI5E7sTKGqM00OwSEr0TjXwBkfIpYxIza-Bx4RICcSi_y7YtFuQqkU6qQ0HmwwE8BSpSS_1D6VmpZw9rgcTankr6RKVyWLU7IfmpE3-7ME-WhAruYibuPXzzsDiMz3ZREm5grCdSunMh28IfEwgstPoGh3g" alt="Tas Kotak Anyam Halus dengan pengait kayu alami" class="w-full h-full object-cover opacity-65 transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Kotak Anyam Halus</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 240.000</span>
+                <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Habis</span>
+              </div>
+            </a>
+
+            <!-- Item 4 -->
+            <a href="#produk-keranjang-lebar" data-category="tas-tangan" data-name="keranjang pantai lebar" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGt7tt5e8Oby9kositunt6lmFZvkIEbUKu6P7AoGGxXea7xDdTlM1LhwfZH8xjcq-9OoVCMOlqaIEEmMfI5Dhj8meyCH7jBu4JD5otggD2_awlNkwEDotZ-Jjoq8RCz9MEMOjqz7pYPzXJxyvkAUsTjkvfzI6JYyzukQOUWfgqsjOkod0EpViZ6xTKXjOxFR6Y3xUg5PXJrux04j6PFbb4derCpGSmVehaMuJX1Q9en8Zqww4Ro4VK3rqDgign" alt="Keranjang Pantai Lebar dengan pegangan anyaman tinggi" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Keranjang Pantai Lebar</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 290.000</span>
+              </div>
+            </a>
+
+            <!-- Item 5 (Out of stock: faded photo + Habis) -->
+            <a href="#produk-selempang-oval" data-category="tas-selempang" data-name="tas selempang oval" data-component-id="card-interactive-out-of-stock" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCFFwsoZKqXumYJeFrCkR_750wn3h3TMB8m2u0LDnPmJX8DRsFDjpdnhKq-ocQFJpNG8n0354iOf8B5LgO4Ucj6FKsAHz-HMad1kJKMVX1ZJQLuzbXd29lBDy0fNdhvghm939GYkaveP1VeznU0-QYA2iS0fmOkFIsF3g0zM2u5_xosvbKlwWxncPl2GHwVpC6h8Qil0zsM7GTJMztGAmP-3q41jF9PcxuPo2DYiZyLlrzxS7vJs3YTzbRIJ54" alt="Tas Selempang Oval dengan motif anyaman geometris" class="w-full h-full object-cover opacity-65 transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Selempang Oval</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 210.000</span>
+                <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Habis</span>
+              </div>
+            </a>
+
+            <!-- Item 6 (Every 6th item: wide card spanning 2 columns with lifestyle photo) -->
+            <a href="#produk-selempang-senja" data-category="tas-selempang" data-name="tas selempang anyam senja" data-component-id="card-interactive-wide" data-component-type="card" data-component-variant="interactive" class="product-card col-span-2 group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="w-full h-[500px] overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrClYgJGDmFkM8EPoB__AkjfW_jxfw4xcwdjLiIwa-0uE15zTBvOLxl7wmJVBbcnUNsrYPyyqVbDyFvDnAG9_RBPKEQhn27fBxqqzXFXFsgxMtRIWY-S0mXYb34mtXH5MCLpLjLSXb89_jbeRQecvQivLC2414XI9MBRlVxSxyNEhrpw4dc6shRWAtOECZyvD7nVaDkFjpXeex3mUgT6mtH8ziuc6N-TlOsyBciM27ERKuuG_kwGw_kEpYm_7tXv" alt="Tas Selempang Anyam Senja diletakkan di meja kayu teras dengan cahaya sore" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Selempang Anyam Senja</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 275.000</span>
+              </div>
+            </a>
+
+            <!-- Item 7 -->
+            <a href="#produk-ransel-harian" data-category="tas-tangan" data-name="ransel rotan harian" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="w-full h-[500px] overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFmCgQRG--eyJCVh1vc-h2QVSSvURUscY-YTSxdti9Y3DUxireaITqthubdyZBMh1BQVofyVAtYOrgsHpmXarNqOPxsev-yQhvkCQeH8IdgUzREZUWWkMyrmxLRT-mNaSbWI6i_Rv93LWcBl1WZaP25kbILSNkRBfr0hFLSqcKZqHvpYvS6wLgRfkbGUMU6lYMBc7u3rMQlrDYALKzpHaBAZoRLCSylUrtqclRoF8jUWnXbUZPPFrhgYM" alt="Ransel Rotan Harian diletakkan di atas tikar pandan" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Ransel Rotan Harian</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 325.000</span>
+              </div>
+            </a>
+
+            <!-- Item 8 -->
+            <a href="#produk-clutch-pipih" data-category="clutch" data-name="clutch rotan pipih" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAkBkpBFLeQyp7tywlFCul0TSQyEuD8r2V1trvJnLMDhd2byEUR3Xtr0yYLBULcXcUHTQs66mj5gz3vL_qvJqPMW8qnHEx2lL7JfyM7z-LhY3NWg6VHYlgeOfFC4h3eYEAzAL9nLxPQ7FDIcBvZo7NQM8uzMCv7RqwPsrUrGMIZVKsXHqQPvhX4u8lN5XqNYPe6S2YAJfa7DHBjULoFGDLYCEDONzwQRvozdADu0ZTALVah-OGpEAHYxMtm" alt="Clutch Rotan Pipih dengan penutup anyaman sederhana" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Clutch Rotan Pipih</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 175.000</span>
+              </div>
+            </a>
+
+            <!-- Item 9 -->
+            <a href="#produk-bulat-matahari" data-category="tas-bulat" data-name="tas bulat motif matahari" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBv9xJqgG_5WG2HBvpdzSIX0PkNN5Txk-UDhCXLjwhzK1QLR45w5EJhv2FOZNhftWc2kTE8m3hlVhofhRi_7BncoLg-m4HcnQgXYYk4A34URIpQvK1XVbDM_NH1wbz0G83_Q3d77_CHP-uvhcLzCAKxsMAMxNvE7lcwDL6XN6mdqOJukJaNuH4t00n35hGc0XYJsaIKMr7_FBo9ApVLcA7iP_phDNFeh4f15t2e4HYx9cqnzxRfMeaFrWA" alt="Tas Bulat Motif Matahari di atas batu kapur alami" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Bulat Motif Matahari</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 195.000</span>
+              </div>
+            </a>
+
+            <!-- Item 10 (Out of stock: faded photo + Habis) -->
+            <a href="#produk-selempang-persegi" data-category="tas-selempang" data-name="tas selempang persegi" data-component-id="card-interactive-out-of-stock" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAhbuimIlwrhOSOP5A74u5zJ2VxC89vB3G3ltX8V2k18wAV9X2AVsZCB03slnpP-Lt14c1BJhYmn4qEcKvuGyA6xwh5VWdJu8WnZx17kBr9_9swGsA7PMFyggaA2012lTxxdBTIDCvB3KiopkP83PvfG2gL9Kj3D281AKQTFezyDycCRsKTZ6O34qKW_cG0PLvjzPFg1extYnnHiKjJYapCkiHNmSDxwPsDUZdag_T4_mvJLBn1BLoqG64UcZ5v" alt="Tas Selempang Persegi di atas bangku kayu jati" class="w-full h-full object-cover opacity-65 transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Selempang Persegi</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 230.000</span>
+                <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Habis</span>
+              </div>
+            </a>
+
+            <!-- Item 11 -->
+            <a href="#produk-tangan-silinder" data-category="tas-tangan" data-name="tas tangan silinder" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="product-card group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="w-full h-[500px] overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAr5jHZCGrpJIE0prtBwo2hMx-XnJLlo8zUMWMTffV7zvY1eA68FpY_AyAT5Ud0ppDk2kEXVFsQ_ZY_eeg7tG-rgHg4Tf104udtGWniXV3pOkIj9cuRklQ1PFQlEgKZmVULzRjmIrgZwg_H3iZxcfea5lYCgdLjJLT0WqbDIfJOgGYjngbIaJfAbj1vj4noPDNp4ccwtiyBoNyV8YjNbkeVtbmfcfuZyz-ay0qCmiC_mVuLfofKnOzc6eA4-mr6" alt="Tas Tangan Silinder dengan lapisan kain linen serut" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Tangan Silinder</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 255.000</span>
+              </div>
+            </a>
+
+            <!-- Item 12 (Every 6th item: wide card spanning 2 columns with lifestyle photo) -->
+            <a href="#produk-tangan-lebar" data-category="tas-tangan" data-name="tas tangan anyaman lebar" data-component-id="card-interactive-wide" data-component-type="card" data-component-variant="interactive" class="product-card col-span-2 group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <div class="w-full h-[500px] overflow-hidden bg-surface-alt rounded-none mb-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2AH171GuIfE-h21exCoZBYDd-h_I_yV9V7N7T1DBpnTCajzGaji_vccjUp7WjJwaD6_QZXw1OaivEmdNgZMveVJYsYVyHoziP7SCU_FQNKyscMqPkKPk9LI6IlE7zyzAkxGExJE-rpVPMhQlO6hyw8d-Xab2ZdLhprckG4fASgn_uXm9JfQTwKd4AR6WzCGAYOk2aFai_UIXoHRij_qx-Q8YvPhNJmFzcOsOmldnvEOiXeKLkxTRKib-8espJxw" alt="Tas Tangan Anyaman Lebar di atas bangku batu dengan bayangan daun palem" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-[1.02]">
+              </div>
+              <h2 class="font-body text-body-xl text-on-surface mb-1" data-design-text-token="body-xl">Tas Tangan Anyaman Lebar</h2>
+              <div class="flex items-baseline gap-3">
+                <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 310.000</span>
+              </div>
+            </a>
+
+          </div>
+
+          <!-- 4. Pagination as plain text -->
+          <nav aria-label="Halaman produk" class="mt-section-lg flex items-center gap-gutter-lg border-t border-accent pt-gutter-lg">
+            <a href="#halaman-1" aria-current="page" class="font-label text-label-lg text-on-surface border-b border-primary pb-0.5 tabular-nums" data-design-text-token="label-lg">1</a>
+            <a href="#halaman-2" class="font-label text-label-lg text-primary transition-colors duration-state-change ease-state-change hover:text-on-surface tabular-nums" data-design-text-token="label-lg">2</a>
+            <a href="#halaman-3" class="font-label text-label-lg text-primary transition-colors duration-state-change ease-state-change hover:text-on-surface tabular-nums" data-design-text-token="label-lg">3</a>
+            <a href="#halaman-2" class="font-label text-label-lg text-primary transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-lg">Berikutnya</a>
+          </nav>
+
+        </div>
+      </section>
+
+      <!-- 5. Calm closing band on #F3E9DC -->
+      <section class="w-full bg-surface-alt py-section-lg">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl flex flex-col items-start gap-gutter-md">
+          <p class="font-headline text-headline-xl text-on-surface max-w-[780px] text-balance" data-design-text-token="headline-xl">
+            Tidak menemukan yang dicari? Tanyakan langsung lewat WhatsApp.
+          </p>
+
+          <a href="https://wa.me/6281238409120" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-block font-label text-label-lg text-primary border-b border-accent pb-1 transition-colors duration-state-change ease-state-change hover:border-primary">
+            <span data-design-text-token="label-lg">Hubungi lewat WhatsApp</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 6. Footer (identical to homepage) -->
+    <footer id="kontak" class="w-full bg-footer text-on-footer py-gutter-xl">
+      <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+        <div class="pb-gutter-xl border-b border-accent/40">
+          <div class="mb-gutter-xl">
+            <span class="font-display text-display-md text-on-footer" data-design-text-token="display-md">
+              Bali Beli Handycraft
+            </span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-gutter-lg">
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Navigasi</span>
+              <a href="#beranda" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Beranda</a>
+              <a href="#tentang-kami" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Tentang Kami</a>
+              <a href="#produk" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Produk</a>
+              <a href="#kontak" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Kontak</a>
+            </div>
+
+            <div class="col-span-4 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Kontak</span>
+              <p class="font-body text-body-md text-on-footer/90" data-design-text-token="body-md">
+                Jl. Raya Kerajinan No. 42, Bali 80571
+              </p>
+              <p class="font-body text-body-md text-on-footer/90" data-design-text-token="body-md">
+                halo@balibelihandycraft.id
+              </p>
+            </div>
+
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">WhatsApp</span>
+              <a href="https://wa.me/6281238409120" class="font-body text-body-md text-on-footer underline underline-offset-4 decoration-accent w-fit" data-design-text-token="body-md">
+                +62 812-3840-9120
+              </a>
+              <span class="font-body text-body-md text-on-footer/75" data-design-text-token="body-md">
+                Senin – Sabtu, 09.00 – 17.00 WITA
+              </span>
+            </div>
+
+            <div class="col-span-2 flex flex-col items-end justify-start">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Bahasa</span>
+              <div class="flex items-center gap-1.5 font-label text-label-sm text-on-footer" aria-label="Pilihan bahasa">
+                <button type="button" class="text-on-footer font-medium" data-design-text-token="label-sm">ID</button>
+                <span class="text-accent" aria-hidden="true">/</span>
+                <button type="button" class="text-on-footer/70 hover:text-on-footer" data-design-text-token="label-sm">EN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md flex items-center justify-between">
+          <p class="font-label text-label-sm text-on-footer/80" data-design-text-token="label-sm">
+            © 2026 Bali Beli Handycraft. Seluruh hak cipta dilindungi.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('search-produk');
+      const filterButtons = document.querySelectorAll('.filter-link');
+      const cards = document.querySelectorAll('.product-card');
+      let activeFilter = 'semua';
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        cards.forEach(function (card) {
+          const cat = card.getAttribute('data-category') || '';
+          const name = card.getAttribute('data-name') || '';
+          const matchesCat = activeFilter === 'semua' || cat === activeFilter;
+          const matchesSearch = !query || name.includes(query);
+          card.style.display = matchesCat && matchesSearch ? '' : 'none';
+        });
+      }
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter') || 'semua';
+          filterButtons.forEach(function (b) {
+            b.classList.remove('text-on-surface', 'border-b', 'border-primary');
+            b.classList.add('text-primary');
+          });
+          btn.classList.remove('text-primary');
+          btn.classList.add('text-on-surface', 'border-b', 'border-primary');
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentang Kami — Bali Beli Handycraft</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FFFBF5',
+        'surface-alt': '#F3E9DC',
+        'on-surface': '#4A2F1B',
+        'primary': '#8B5E3C',
+        'on-primary': '#FFFFFF',
+        'accent': '#C8A27A',
+        'footer': '#4A2F1B',
+        'on-footer': '#FFFBF5',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '32px',
+        'gutter-xl': '48px',
+        'section': '96px',
+        'section-lg': '120px',
+        'section-xl': '140px',
+        'section-mobile': '56px',
+        'page-margin': '64px',
+        'page-margin-xl': '80px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['92px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-story': ['80px', { lineHeight: '86px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-story-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-page': ['72px', { lineHeight: '78px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-page-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-legal': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-legal-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-xl': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-legal': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-reading': ['18px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-xl': ['18px', { lineHeight: '31px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-caps': ['13px', { lineHeight: '18px', letterSpacing: '2px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header (identical shell to homepage, Tentang Kami active) -->
+    <header class="w-full border-b border-accent bg-surface">
+      <div class="max-w-[1440px] mx-auto px-page-margin-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#beranda" class="font-headline text-headline-md text-on-surface whitespace-nowrap" data-design-text-token="headline-md">
+          Bali Beli Handycraft
+        </a>
+
+        <nav aria-label="Navigasi utama" class="flex items-center gap-gutter-lg">
+          <a href="#beranda" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Beranda</a>
+          <a href="#tentang-kami" class="font-label text-label-lg text-on-surface border-b border-primary pb-0.5" data-design-text-token="label-lg">Tentang Kami</a>
+          <a href="#produk" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Produk</a>
+          <a href="#kontak" class="font-label text-label-lg text-on-surface transition-colors duration-state-change ease-state-change hover:text-primary" data-design-text-token="label-lg">Kontak</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-1.5 font-label text-label-sm text-on-surface" aria-label="Pilihan bahasa">
+            <button type="button" class="text-on-surface font-medium" data-design-text-token="label-sm">ID</button>
+            <span class="text-accent" aria-hidden="true">/</span>
+            <button type="button" class="text-primary transition-colors duration-state-change ease-state-change hover:text-on-surface" data-design-text-token="label-sm">EN</button>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <a href="https://wa.me/6281238409120" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center border border-primary text-primary px-4 py-2 rounded-sm font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-lg">Hubungi Kami</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. Story Hero: Asymmetric layout -->
+      <section id="tentang-kami" class="w-full bg-surface pt-section-lg pb-section-xl">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+          <div class="flex flex-col items-start gap-gutter-md mb-gutter-xl">
+            <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+              Tentang kami
+            </span>
+
+            <h1 data-component-id="typography-display-story" data-component-type="typography" data-component-variant="display" data-design-text-token="display-story" class="font-display text-display-story text-on-surface max-w-[960px] text-balance">
+              Dari tangan pengrajin Bali
+            </h1>
+          </div>
+
+          <div class="grid grid-cols-12 gap-gutter-xl items-center">
+            <div class="col-span-5">
+              <div class="aspect-[3/4] w-full overflow-hidden bg-surface-alt rounded-none">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRVO0ln1MfHGy7kOIAlfbBQI6J96lwrK1b0XaLEqB7GBbh5zM_JJx4-2ZNgRzgX8LtawKqpH8fepjKcKCtheABFKLxG7Zi1t8cj9UtESSoNShNTTo_Fzc3aF_ctAHq6FbqhEsY7jctNCtuznYE8RfztF2SNVeWUGV7HexnYSglm-W1CHuOT6Jz2fjnlHoVeAdaiV-BD4BVSn2rnLhxO8PX6Tv62YrtoEs2bh-5GJoqTox9xtMbVBH_gDxs7Q" alt="Tangan perajin Bali menganyam serat ata dan rotan secara perlahan" class="w-full h-full object-cover">
+              </div>
+            </div>
+
+            <div class="col-span-7 pl-gutter-xl flex flex-col gap-gutter-lg">
+              <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+                Bali Beli Handycraft berawal dari bengkel keluarga sederhana yang menjaga tradisi menganyam batang ata dan rotan secara manual. Sejak awal, kami percaya bahwa benda yang dipakai setiap hari layak dibuat dengan waktu yang cukup, tanpa terburu-buru oleh mesin produksi massal.
+              </p>
+
+              <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+                Setiap tas melewati proses panjang mulai dari pemilihan batang yang lentur, penjemuran di bawah matahari Bali, hingga pengasapan alami menggunakan sabut kelapa. Tahap pengasapan inilah yang memberi warna cokelat madu hangat sekaligus melindungi anyaman agar tahan lama.
+              </p>
+
+              <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+                Karena tidak ada dua helai serat alam yang identik, setiap tas yang kami hasilkan membawa jejak tangan perajinnya sendiri—tenang, kokoh, dan bersahaja.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Two Core Values with thin vertical #C8A27A line between them -->
+      <section class="w-full bg-surface pb-section-xl">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+          <div class="border-t border-b border-accent py-section">
+            <div class="grid grid-cols-12">
+              <div class="col-span-6 border-r border-accent pr-gutter-xl flex flex-col gap-gutter-md">
+                <h2 class="font-headline text-headline-xl text-on-surface" data-design-text-token="headline-xl">
+                  Bahan alam pilihan
+                </h2>
+                <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+                  Kami hanya memakai batang ata dan rotan tua yang dipanen saat seratnya sudah cukup kuat untuk ditekuk rapat. Pengolahan tanpa pewarna sintetis menjaga aroma dan warna alami tetap terasa seiring waktu pemakaian.
+                </p>
+              </div>
+
+              <div class="col-span-6 pl-gutter-xl flex flex-col gap-gutter-md">
+                <h2 class="font-headline text-headline-xl text-on-surface" data-design-text-token="headline-xl">
+                  Dikerjakan bersama keluarga
+                </h2>
+                <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+                  Seluruh proses anyaman dilakukan di rumah-rumah perajin dengan pembagian waktu kerja yang manusiawi dan upah yang adil. Hubungan langsung ini memastikan kualitas setiap jahitan kain dalam dan pengait kayu terjaga dari dekat.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Wide Cinematic Workshop Photo -->
+      <section class="w-full bg-surface pb-section-xl">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+          <div class="w-full aspect-[16/9] overflow-hidden bg-surface-alt rounded-none">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDIH2DGLs8n6fWp8J3j-QdrLRK0_8uq_WoRNVnCnp2M9Bo3DKPzkzG81G78AUvJ_IKmuIk52VN21u7MIpkYDg_K_OduDEVrLJMeOJmWchRfTsRd86UKFrpOKCt_q9S2sZ3uj65_cFXL6nw_00Z4EdOqqwFpinlO3K-1i8uJ0kRTh8yKSG2a2HhBpwXTrIj5wQuNYpR9AxhXPkpBS-zkpxwCNKz-HV1y2TgA3T9Sit42VIe_mZEpXNJ0_LJvKbQ1" alt="Bengkel kerja keluarga dengan ikatan rotan kering dan anyaman setengah jadi di bawah cahaya pagi" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Kemitraan Reseller on #F3E9DC with Price Estimate Calculator -->
+      <section id="kemitraan-reseller" class="w-full bg-surface-alt py-section-xl">
+        <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+
+          <!-- Intro -->
+          <div class="grid grid-cols-12 gap-gutter-xl mb-gutter-xl">
+            <div class="col-span-7 flex flex-col items-start gap-gutter-md">
+              <span class="font-label text-label-caps uppercase text-primary" data-design-text-token="label-caps">
+                Program Kemitraan
+              </span>
+              <h2 class="font-headline text-display-md text-on-surface" data-design-text-token="display-md">
+                Kemitraan Reseller
+              </h2>
+              <p class="font-body text-body-xl text-on-surface max-w-[560px] text-pretty" data-design-text-token="body-xl">
+                Kami membuka kerja sama bagi butik, galeri kerajinan, dan toko pilihan yang ingin menghadirkan tas rotan anyaman tangan asli Bali dengan harga khusus pemesanan jumlah besar.
+              </p>
+              <p class="font-body text-body-xl text-on-surface max-w-[560px] font-medium" data-design-text-token="body-xl">
+                Pemesanan sampai 20 unit memakai harga normal. Mulai 21 unit memakai harga reseller.
+              </p>
+            </div>
+          </div>
+
+          <!-- Numbered Steps (01 to 04) + Calculator Card -->
+          <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+            <!-- Left 6 cols: 01 - 04 numbered steps -->
+            <div class="col-span-6 flex flex-col gap-gutter-lg pr-gutter-lg">
+              <div class="border-t border-accent pt-gutter-md flex items-baseline gap-gutter-lg">
+                <span class="font-display text-headline-xl text-primary shrink-0" data-design-text-token="headline-xl">01</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Pilih model dan jumlah</h3>
+                  <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+                    Anda dapat menggabungkan beberapa model tas dari katalog kami dengan total minimal 21 unit dalam satu kali pemesanan.
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-t border-accent pt-gutter-md flex items-baseline gap-gutter-lg">
+                <span class="font-display text-headline-xl text-primary shrink-0" data-design-text-token="headline-xl">02</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Konfirmasi ketersediaan</h3>
+                  <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+                    Kirimkan daftar model pilihan melalui WhatsApp. Kami akan memeriksa stok siap kirim dan jadwal pengerjaan di bengkel.
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-t border-accent pt-gutter-md flex items-baseline gap-gutter-lg">
+                <span class="font-display text-headline-xl text-primary shrink-0" data-design-text-token="headline-xl">03</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Waktu pengerjaan</h3>
+                  <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+                    Pesanan khusus membutuhkan waktu 14 hingga 21 hari kerja agar proses penganyaman dan pengasapan berjalan sempurna.
+                  </p>
+                </div>
+              </div>
+
+              <div class="border-t border-b border-accent py-gutter-md flex items-baseline gap-gutter-lg">
+                <span class="font-display text-headline-xl text-primary shrink-0" data-design-text-token="headline-xl">04</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Pengiriman dari Bali</h3>
+                  <p class="font-body text-body-lg text-on-surface text-pretty" data-design-text-token="body-lg">
+                    Setiap tas dikemas aman menggunakan kardus lapis pelindung dan dikirim ke seluruh Indonesia maupun luar negeri.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 6 cols: Calculator Card (#FFFBF5, thin border, 4px radius) -->
+            <div class="col-span-6">
+              <div class="bg-surface border border-accent rounded-sm p-gutter-xl">
+                <div class="mb-gutter-lg">
+                  <span class="font-label text-label-caps uppercase text-primary block mb-gutter-xs" data-design-text-token="label-caps">
+                    Simulasi Harga
+                  </span>
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+                    Estimasi Pesanan Reseller
+                  </h3>
+                </div>
+
+                <div class="grid grid-cols-12 gap-gutter-md mb-gutter-lg">
+                  <div class="col-span-8 flex flex-col gap-gutter-xs">
+                    <label for="calc-product" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                      Pilih produk
+                    </label>
+                    <select id="calc-product" class="w-full bg-surface border border-accent rounded-sm px-3 py-2.5 font-body text-body-lg text-on-surface focus:border-primary focus:ring-0">
+                      <option value="185000">Tas Ata Bulat Klasik — Rp 185.000</option>
+                      <option value="265000">Tas Jinjing Anyaman Lontar — Rp 265.000</option>
+                      <option value="290000">Keranjang Pantai Lebar — Rp 290.000</option>
+                      <option value="325000">Ransel Rotan Harian — Rp 325.000</option>
+                      <option value="175000">Clutch Rotan Pipih — Rp 175.000</option>
+                    </select>
+                  </div>
+
+                  <div class="col-span-4 flex flex-col gap-gutter-xs">
+                    <label for="calc-qty" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">
+                      Jumlah (unit)
+                    </label>
+                    <input id="calc-qty" type="number" min="1" value="30" class="w-full bg-surface border border-accent rounded-sm px-3 py-2.5 font-body text-body-lg text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                  </div>
+                </div>
+
+                <!-- Result Rows -->
+                <div class="border-t border-accent pt-gutter-md flex flex-col gap-gutter-sm mb-gutter-lg">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Harga per unit</span>
+                    <span id="res-unit-price" class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 185.000</span>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Subtotal</span>
+                    <span id="res-subtotal" class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">Rp 5.550.000</span>
+                  </div>
+
+                  <div id="res-discount-row" class="flex items-center justify-between">
+                    <span class="font-body text-body-lg text-primary" data-design-text-token="body-lg">Diskon reseller (15%)</span>
+                    <span id="res-discount" class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">- Rp 832.500</span>
+                  </div>
+
+                  <div class="border-t border-accent pt-gutter-sm mt-gutter-xs flex items-baseline justify-between">
+                    <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Estimasi total</span>
+                    <span id="res-total" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">Rp 4.717.500</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-start gap-gutter-md">
+                  <!-- COMPONENT: button-primary -->
+                  <a href="https://wa.me/6281238409120" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span data-design-text-token="label-lg">Hubungi Kami untuk Kemitraan</span>
+                  </a>
+
+                  <p class="font-label text-label-sm text-primary" data-design-text-token="label-sm">
+                    Ini hanya estimasi. Harga final disepakati lewat WhatsApp.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 5. Footer (identical to homepage) -->
+    <footer id="kontak" class="w-full bg-footer text-on-footer py-gutter-xl">
+      <div class="max-w-[1440px] mx-auto px-page-margin-xl">
+        <div class="pb-gutter-xl border-b border-accent/40">
+          <div class="mb-gutter-xl">
+            <span class="font-display text-display-md text-on-footer" data-design-text-token="display-md">
+              Bali Beli Handycraft
+            </span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-gutter-lg">
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Navigasi</span>
+              <a href="#beranda" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Beranda</a>
+              <a href="#tentang-kami" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Tentang Kami</a>
+              <a href="#produk" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Produk</a>
+              <a href="#kontak" class="font-label text-label-lg text-on-footer hover:opacity-80" data-design-text-token="label-lg">Kontak</a>
+            </div>
+
+            <div class="col-span-4 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Kontak</span>
+              <p class="font-body text-body-md text-on-footer/90" data-design-text-token="body-md">
+                Jl. Raya Kerajinan No. 42, Bali 80571
+              </p>
+              <p class="font-body text-body-md text-on-footer/90" data-design-text-token="body-md">
+                halo@balibelihandycraft.id
+              </p>
+            </div>
+
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">WhatsApp</span>
+              <a href="https://wa.me/6281238409120" class="font-body text-body-md text-on-footer underline underline-offset-4 decoration-accent w-fit" data-design-text-token="body-md">
+                +62 812-3840-9120
+              </a>
+              <span class="font-body text-body-md text-on-footer/75" data-design-text-token="body-md">
+                Senin – Sabtu, 09.00 – 17.00 WITA
+              </span>
+            </div>
+
+            <div class="col-span-2 flex flex-col items-end justify-start">
+              <span class="font-label text-label-caps uppercase text-accent mb-gutter-xs" data-design-text-token="label-caps">Bahasa</span>
+              <div class="flex items-center gap-1.5 font-label text-label-sm text-on-footer" aria-label="Pilihan bahasa">
+                <button type="button" class="text-on-footer font-medium" data-design-text-token="label-sm">ID</button>
+                <span class="text-accent" aria-hidden="true">/</span>
+                <button type="button" class="text-on-footer/70 hover:text-on-footer" data-design-text-token="label-sm">EN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md flex items-center justify-between">
+          <p class="font-label text-label-sm text-on-footer/80" data-design-text-token="label-sm">
+            © 2026 Bali Beli Handycraft. Seluruh hak cipta dilindungi.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const productSelect = document.getElementById('calc-product');
+      const qtyInput = document.getElementById('calc-qty');
+      const unitPriceEl = document.getElementById('res-unit-price');
+      const subtotalEl = document.getElementById('res-subtotal');
+      const discountRowEl = document.getElementById('res-discount-row');
+      const discountEl = document.getElementById('res-discount');
+      const totalEl = document.getElementById('res-total');
+
+      function formatRp(num) {
+        return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+      }
+
+      function calculate() {
+        if (!productSelect || !qtyInput) return;
+        const unitPrice = parseInt(productSelect.value, 10) || 185000;
+        const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        const subtotal = unitPrice * qty;
+        const isReseller = qty >= 21;
+        const discount = isReseller ? subtotal * 0.15 : 0;
+        const total = subtotal - discount;
+
+        if (unitPriceEl) unitPriceEl.textContent = formatRp(unitPrice);
+        if (subtotalEl) subtotalEl.textContent = formatRp(subtotal);
+        if (discountEl) discountEl.textContent = isReseller ? '- ' + formatRp(discount) : 'Rp 0';
+        if (discountRowEl) {
+          discountRowEl.style.opacity = isReseller ? '1' : '0.6';
+        }
+        if (totalEl) totalEl.textContent = formatRp(total);
+      }
+
+      if (productSelect) productSelect.addEventListener('change', calculate);
+      if (qtyInput) qtyInput.addEventListener('input', calculate);
+      calculate();
+    })();
+  </script>
+
+
+</body></html>

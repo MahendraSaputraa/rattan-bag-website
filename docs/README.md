@@ -154,7 +154,7 @@ Pembangunan dipecah menjadi **7 Phase** berurutan agar risiko jadwal 5 minggu im
 
 | Phase | Dokumen Rencana | Pemetaan Jadwal PRD | Fokus Utama | Status |
 | --- | --- | --- | --- | --- |
-| **Phase 1** | [phase-1-foundation-and-database.md](./phase-1-foundation-and-database.md) | Minggu 6 (Awal) | Setup Laravel 13 + Filament 5, penguncian versi, `.env`, 7 migrasi DB, Eloquent Models, Trait terjemahan, & Seeder. | `[ ]` Belum Dimulai |
+| **Phase 1** | [phase-1-foundation-and-database.md](./phase-1-foundation-and-database.md) | Minggu 6 (Awal) | Setup Laravel 13 + Filament 5, penguncian versi, `.env`, 7 migrasi DB, Eloquent Models, Trait terjemahan, & Seeder. | `[x]` Selesai |
 | **Phase 2** | [phase-2-admin-panel-filament.md](./phase-2-admin-panel-filament.md) | Minggu 6–7 | Panel `/admin` berbahasa Indonesia, `CategoryResource`, `ProductResource` (galeri & stok manual cepat), `ManageResellerSettings`. | `[ ]` Belum Dimulai |
 | **Phase 3** | [phase-3-bilingual-and-public-catalog.md](./phase-3-bilingual-and-public-catalog.md) | Minggu 7–8 | Middleware `SetLocale` (`/id` & `/en`), kamus `lang/`, Layout tema rotan, Beranda, Katalog, Detail Produk + WA, Tentang, Kontak, Privasi, Cookie. | `[ ]` Belum Dimulai |
 | **Phase 4** | [phase-4-reseller-partnership-and-calculator.md](./phase-4-reseller-partnership-and-calculator.md) | Minggu 9 (Awal) | Seksi Kemitraan Reseller, Service `ResellerPriceCalculator`, komponen Livewire `ResellerCalculator`, & CTA WhatsApp kemitraan. | `[ ]` Belum Dimulai |

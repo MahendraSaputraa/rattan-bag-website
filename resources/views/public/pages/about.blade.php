@@ -51,6 +51,9 @@
     {{-- Kemitraan Reseller (Placeholder untuk Phase 4 Livewire Calculator) --}}
     <section id="kemitraan-reseller" class="w-full bg-surface-alt py-10 md:py-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            @php
+                $discountClean = rtrim(rtrim(number_format($resellerDiscount, 2, '.', ''), '0'), '.');
+            @endphp
             <div class="max-w-2xl flex flex-col items-start gap-3 mb-8">
                 <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
                     {{ __('ui.reseller.eyebrow') }}
@@ -65,11 +68,30 @@
                     {{ __('ui.reseller.rule_summary', [
                         'min_qty' => $resellerMinQty,
                         'next_qty' => $resellerMinQty + 1,
-                        'discount' => rtrim(rtrim(number_format($resellerDiscount, 2, '.', ''), '0'), '.'),
+                        'discount' => $discountClean,
                     ]) }}
                 </p>
             </div>
-            @yield('reseller_calculator_slot')
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                <div class="lg:col-span-6 flex flex-col gap-5">
+                    @foreach (__('ui.reseller.steps') as $index => $step)
+                        <div class="border-t {{ $loop->last ? 'border-b py-5' : 'pt-5' }} border-accent flex items-baseline gap-5">
+                            <span class="font-display text-2xl sm:text-3xl text-primary shrink-0">{{ $step['num'] }}</span>
+                            <div class="flex flex-col gap-1">
+                                <h3 class="font-headline text-lg sm:text-xl text-on-surface">{{ $step['title'] }}</h3>
+                                <p class="font-body text-sm sm:text-base text-on-surface/85 leading-relaxed">
+                                    {{ str_replace(':min_qty', (string) $resellerMinQty, $step['desc']) }}
+                                </p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="lg:col-span-6">
+                    <livewire:reseller-calculator />
+                </div>
+            </div>
         </div>
     </section>
 @endsection

@@ -27,10 +27,7 @@ class VisitStatsOverview extends StatsOverviewWidget
 
         $lastSevenDaysCount = (clone $lastSevenDaysQuery)->count();
         $avgSeconds = (int) round((float) ((clone $lastSevenDaysQuery)->avg('duration_seconds') ?? 0));
-
-        $minutes = intdiv($avgSeconds, 60);
-        $seconds = $avgSeconds % 60;
-        $formattedAvg = $minutes > 0 ? "{$minutes}m {$seconds}d" : "{$seconds}d";
+        $formattedAvg = Visit::formatDuration($avgSeconds);
 
         return [
             Stat::make('Kunjungan Hari Ini', number_format($todayCount))

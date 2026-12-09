@@ -24,7 +24,8 @@ class ProductController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($subQuery) use ($search) {
                     $subQuery->where('name_id', 'like', "%{$search}%")
-                        ->orWhere('name_en', 'like', "%{$search}%");
+                        ->orWhere('name_en', 'like', "%{$search}%")
+                        ->orWhere('code', 'like', "%{$search}%");
                 });
             })
             ->when($categorySlug !== '', function ($query) use ($categorySlug) {

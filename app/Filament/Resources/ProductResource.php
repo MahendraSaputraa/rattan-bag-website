@@ -58,6 +58,13 @@ class ProductResource extends Resource
                                     ->required()
                                     ->searchable()
                                     ->preload(),
+                                TextInput::make('code')
+                                    ->label('Kode Barang')
+                                    ->nullable()
+                                    ->maxLength(50)
+                                    ->unique(ignoreRecord: true)
+                                    ->placeholder('Contoh: BBH-001')
+                                    ->helperText('Diisi manual oleh admin. Ditampilkan di samping nama produk.'),
                                 TextInput::make('price')
                                     ->label('Harga Normal (Rp)')
                                     ->numeric()
@@ -161,6 +168,11 @@ class ProductResource extends Resource
                     ->square(),
                 TextColumn::make('name_id')
                     ->label('Nama Produk')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('code')
+                    ->label('Kode Barang')
+                    ->placeholder('-')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('category.name_id')

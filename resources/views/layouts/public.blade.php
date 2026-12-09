@@ -25,8 +25,8 @@
 
     <header class="w-full border-b border-accent bg-surface sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between gap-6">
-            <a href="{{ route('home') }}" class="font-headline text-xl sm:text-[22px] text-on-surface whitespace-nowrap">
-                {{ __('ui.brand') }}
+            <a href="{{ route('home') }}" class="inline-flex items-center shrink-0">
+                <img src="{{ asset('images/brand/logo.png') }}" alt="{{ __('ui.brand') }}" class="h-10 sm:h-12 w-auto object-contain">
             </a>
 
             <nav aria-label="{{ __('ui.nav.navigation_title') }}" class="hidden md:flex items-center gap-7">

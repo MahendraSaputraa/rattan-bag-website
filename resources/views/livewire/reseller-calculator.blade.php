@@ -21,7 +21,7 @@
                 >
                     @foreach ($products as $item)
                         <option value="{{ $item->id }}">
-                            {{ $item->translated('name', $locale) }} — {{ $item->formattedPrice() }}
+                            {{ $item->translated('name', $locale) }}@if (filled($item->code)) ({{ $item->code }})@endif — {{ $item->formattedPrice() }}
                         </option>
                     @endforeach
                 </select>

@@ -23,7 +23,7 @@
                     </a>
                 @endif
                 <span class="text-accent" aria-hidden="true">/</span>
-                <span class="text-on-surface">{{ $product->translated('name') }}</span>
+                <span class="text-on-surface">{{ $product->translated('name') }}@if (filled($product->code)) ({{ $product->code }})@endif</span>
             </nav>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -61,20 +61,31 @@
                         </span>
                     @endif
 
-                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight">
-                        {{ $product->translated('name') }}
-                    </h1>
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight">
+                            {{ $product->translated('name') }}
+                        </h1>
+                        @if (filled($product->code))
+                            <span class="font-label text-sm sm:text-base text-primary tracking-wide">
+                                {{ $product->code }}
+                            </span>
+                        @endif
+                    </div>
 
                     <div class="flex flex-col gap-1">
-                        <span class="font-title text-xl sm:text-2xl font-medium text-on-surface tabular-nums">
-                            {{ $product->formattedPrice() }}
-                        </span>
-
-                        @if ($outOfStock)
-                            <span class="font-label text-sm font-semibold text-primary">
-                                {{ __('ui.catalog.out_of_stock') }}
+                        <div class="flex items-baseline gap-3 flex-wrap">
+                            <span class="font-title text-xl sm:text-2xl font-medium tabular-nums {{ $outOfStock ? 'line-through text-on-surface/55' : 'text-on-surface' }}">
+                                {{ $product->formattedPrice() }}
                             </span>
-                        @else
+
+                            @if ($outOfStock)
+                                <span class="font-label text-sm sm:text-base font-semibold text-red-600">
+                                    {{ __('ui.catalog.out_of_stock') }}
+                                </span>
+                            @endif
+                        </div>
+
+                        @if (! $outOfStock)
                             <span class="font-body text-sm text-primary font-medium">
                                 {{ __('ui.catalog.in_stock', ['stock' => $product->stock]) }}
                             </span>

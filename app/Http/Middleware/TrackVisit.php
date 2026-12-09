@@ -9,6 +9,7 @@ use App\Models\Visit;
 use App\Support\UserAgentParser;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,7 +23,15 @@ class TrackVisit
             return $response;
         }
 
-        if (! $request->isMethod('GET') || $request->expectsJson() || $response->getStatusCode() !== 200) {
+        if ($request->user()?->is_admin) {
+            return $response;
+        }
+
+        if (! $request->isMethod('GET') || $request->ajax() || $request->hasHeader('X-Livewire') || $request->expectsJson() || $response->getStatusCode() !== 200) {
+            return $response;
+        }
+
+        if ($this->isPrefetchOrNonHtml($request, $response)) {
             return $response;
         }
 
@@ -32,7 +41,15 @@ class TrackVisit
 
         $now = now();
         $timeoutMinutes = max(1, (int) Setting::getValue('visit_timeout_minutes', 30));
+        $fingerprintKey = 'visit_fp:'.hash('sha256', (string) config('app.key').'|'.$request->ip().'|'.$request->userAgent());
         $token = $request->session()->get('visit_token');
+
+        if (! is_string($token) || $token === '') {
+            $cachedToken = Cache::get($fingerprintKey);
+            if (is_string($cachedToken) && $cachedToken !== '') {
+                $token = $cachedToken;
+            }
+        }
 
         $visit = is_string($token)
             ? Visit::query()->where('visit_token', $token)->first()
@@ -60,7 +77,10 @@ class TrackVisit
                 'last_active_at' => $now,
                 'duration_seconds' => max(0, (int) $visit->started_at->diffInSeconds($now)),
             ]);
+            $request->session()->put('visit_token', $visit->visit_token);
         }
+
+        Cache::put($fingerprintKey, $visit->visit_token, $now->copy()->addMinutes($timeoutMinutes));
 
         if (config('tracking.track_page_views', true)) {
             $routeProduct = $request->route('product');
@@ -78,5 +98,27 @@ class TrackVisit
         }
 
         return $response;
+    }
+
+    private function isPrefetchOrNonHtml(Request $request, Response $response): bool
+    {
+        foreach (['Sec-Purpose', 'Purpose', 'X-Purpose', 'X-Moz'] as $header) {
+            $value = strtolower((string) $request->header($header, ''));
+            if ($value !== '' && (str_contains($value, 'prefetch') || str_contains($value, 'prerender') || str_contains($value, 'preview'))) {
+                return true;
+            }
+        }
+
+        $contentType = strtolower((string) $response->headers->get('Content-Type', ''));
+        if ($contentType !== '' && ! str_contains($contentType, 'text/html')) {
+            return true;
+        }
+
+        $accept = strtolower((string) $request->header('Accept', ''));
+        if ($accept !== '' && ! str_contains($accept, 'text/html') && ! str_contains($accept, '*/*')) {
+            return true;
+        }
+
+        return false;
     }
 }

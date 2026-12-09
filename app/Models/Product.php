@@ -18,6 +18,7 @@ class Product extends Model
     protected $fillable = [
         'category_id',
         'slug',
+        'code',
         'name_id',
         'name_en',
         'description_id',

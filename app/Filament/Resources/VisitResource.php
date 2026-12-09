@@ -58,12 +58,7 @@ class VisitResource extends Resource
                     ->sortable(),
                 TextColumn::make('duration_seconds')
                     ->label('Durasi')
-                    ->formatStateUsing(function (int $state): string {
-                        $min = intdiv($state, 60);
-                        $rem = $state % 60;
-
-                        return $min > 0 ? "{$min}m {$rem}d" : "{$rem}d";
-                    })
+                    ->formatStateUsing(fn (int $state): string => Visit::formatDuration($state))
                     ->sortable(),
                 TextColumn::make('page_count')
                     ->label('Halaman')

@@ -12,7 +12,8 @@
                         {{ __('ui.home.eyebrow') }}
                     </span>
                     <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight text-on-surface">
-                        {{ __('ui.home.hero_title') }}
+                        <span class="block">{{ __('ui.home.hero_title_line1') }}</span>
+                        <span class="block">{{ __('ui.home.hero_title_line2') }}</span>
                     </h1>
                     <p class="font-body text-base sm:text-lg text-on-surface/90 max-w-xl leading-relaxed">
                         {{ __('ui.home.hero_subtitle') }}

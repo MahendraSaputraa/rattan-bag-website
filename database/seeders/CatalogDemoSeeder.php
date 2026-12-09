@@ -29,6 +29,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'tas-bulat',
                 'slug' => 'tas-ata-bulat-klasik',
+                'code' => 'BBH-001',
                 'name_id' => 'Tas Ata Bulat Klasik',
                 'name_en' => 'Classic Round Ata Bag',
                 'description_id' => 'Tas selempang bulat berdiameter 20 cm yang dianyam rapat dari batang ata pilihan dan dilapisi kain katun lembut di bagian dalam. Ringan dibawa untuk perjalanan singkat maupun kegiatan sehari-hari.',
@@ -41,6 +42,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'tas-tangan',
                 'slug' => 'tas-jinjing-anyaman-lontar',
+                'code' => 'BBH-002',
                 'name_id' => 'Tas Jinjing Anyaman Lontar',
                 'name_en' => 'Lontar Woven Tote Bag',
                 'description_id' => 'Tas jinjing berstruktur persegi dengan kombinasi anyaman rotan dan serat lontar alami. Muat untuk buku catatan, dompet panjang, dan perlengkapan harian.',
@@ -53,6 +55,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'clutch',
                 'slug' => 'tas-kotak-anyam-halus',
+                'code' => 'BBH-003',
                 'name_id' => 'Tas Kotak Anyam Halus',
                 'name_en' => 'Fine Woven Box Clutch',
                 'description_id' => 'Tas genggam berbentuk kotak dengan pengait kayu alami dan anyaman ata berkerapatan tinggi. Cocok untuk acara santai sore maupun jamuan formal.',
@@ -65,6 +68,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'tas-tangan',
                 'slug' => 'keranjang-pantai-lebar',
+                'code' => 'BBH-004',
                 'name_id' => 'Keranjang Pantai Lebar',
                 'name_en' => 'Wide Beach Basket',
                 'description_id' => 'Tas keranjang berkapasitas besar dengan pegangan anyaman tinggi. Ideal untuk membawa handuk, tabir surya, dan barang belanjaan dari pasar lokal.',
@@ -77,6 +81,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'tas-selempang',
                 'slug' => 'tas-selempang-oval',
+                'code' => 'BBH-005',
                 'name_id' => 'Tas Selempang Oval',
                 'name_en' => 'Oval Crossbody Bag',
                 'description_id' => 'Tas selempang berbentuk oval dengan motif anyaman geometris dan tali kulit sintetis ramah lingkungan.',
@@ -89,6 +94,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'tas-selempang',
                 'slug' => 'tas-selempang-anyam-senja',
+                'code' => 'BBH-006',
                 'name_id' => 'Tas Selempang Anyam Senja',
                 'name_en' => 'Dusk Weave Sling Bag',
                 'description_id' => 'Tas selempang berukuran sedang dengan warna cokelat panggang yang hangat dan kompartemen dalam berpenutup serut.',
@@ -101,6 +107,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'tas-tangan',
                 'slug' => 'ransel-rotan-harian',
+                'code' => 'BBH-007',
                 'name_id' => 'Ransel Rotan Harian',
                 'name_en' => 'Daily Rattan Backpack',
                 'description_id' => 'Ransel rotan ringan dengan penutup lipat dan tali bahu yang dapat disesuaikan untuk perjalanan harian.',
@@ -113,6 +120,7 @@ class CatalogDemoSeeder extends Seeder
             [
                 'category' => 'clutch',
                 'slug' => 'clutch-rotan-pipih',
+                'code' => 'BBH-008',
                 'name_id' => 'Clutch Rotan Pipih',
                 'name_en' => null,
                 'description_id' => 'Clutch tipis dan ringkas untuk menyimpan ponsel, kartu, dan kunci saat berjalan santai.',
@@ -130,6 +138,7 @@ class CatalogDemoSeeder extends Seeder
                 ['slug' => $item['slug']],
                 [
                     'category_id' => $category->id,
+                    'code' => $item['code'],
                     'name_id' => $item['name_id'],
                     'name_en' => $item['name_en'],
                     'description_id' => $item['description_id'],

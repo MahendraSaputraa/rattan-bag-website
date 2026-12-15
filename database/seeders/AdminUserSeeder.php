@@ -12,7 +12,7 @@ class AdminUserSeeder extends Seeder
         User::query()->updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@balibelihandycraft.id')],
             [
-                'name' => env('ADMIN_NAME', 'Admin Bali Beli Handycraft'),
+                'name' => env('ADMIN_NAME', 'Admin BaliBeli Handycraft'),
                 'password' => env('ADMIN_PASSWORD', 'AdminRotan2026!'),
                 'is_admin' => true,
                 'email_verified_at' => now(),

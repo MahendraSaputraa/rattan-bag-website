@@ -39,6 +39,7 @@
         navigator.sendBeacon(pingUrl, formData);
     };
 
+    setTimeout(sendFetchPing, 1500);
     setInterval(sendFetchPing, 15000);
 
     document.addEventListener('visibilitychange', () => {

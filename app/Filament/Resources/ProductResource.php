@@ -80,6 +80,14 @@ class ProductResource extends Resource
                                     ->default(0)
                                     ->required()
                                     ->helperText('Isi 0 jika barang habis. Perbarui stok di hari yang sama setelah pesanan WhatsApp.'),
+                                TextInput::make('weight_grams')
+                                    ->label('Perkiraan Berat Paket (gram)')
+                                    ->numeric()
+                                    ->integer()
+                                    ->minValue(1)
+                                    ->nullable()
+                                    ->suffix('gram')
+                                    ->helperText('Opsional. Untuk membantu pembeli memperkirakan ongkos kirim.'),
                                 Toggle::make('is_active')
                                     ->label('Tampilkan di Katalog Publik')
                                     ->default(true),
@@ -113,6 +121,13 @@ class ProductResource extends Resource
                                     ->required()
                                     ->rows(5)
                                     ->columnSpanFull(),
+                                TextInput::make('preorder_lead_time_id')
+                                    ->label('Lama Pengerjaan Pre-Order (Indonesia, Opsional)')
+                                    ->nullable()
+                                    ->maxLength(120)
+                                    ->placeholder('Contoh: 7–14 hari kerja')
+                                    ->helperText('Opsional. Jika dikosongkan, mengikuti estimasi umum wholesale.')
+                                    ->columnSpanFull(),
                             ])
                             ->columns(2),
 
@@ -131,6 +146,11 @@ class ProductResource extends Resource
                                     ->label('Narasi Budaya (Inggris)')
                                     ->nullable()
                                     ->rows(5),
+                                TextInput::make('preorder_lead_time_en')
+                                    ->label('Lama Pengerjaan Pre-Order (Inggris, Opsional)')
+                                    ->nullable()
+                                    ->maxLength(120)
+                                    ->placeholder('Example: 7–14 working days'),
                             ]),
 
                         Tab::make('Galeri Foto')
@@ -214,14 +234,14 @@ class ProductResource extends Resource
                     ->icon('heroicon-o-archive-box')
                     ->color('warning')
                     ->fillForm(fn (Product $record): array => ['stock' => $record->stock])
-                    ->schema([
+                    ->schema(fn (Product $record): array => [
                         TextInput::make('stock')
                             ->label('Jumlah Stok Baru (Unit)')
                             ->numeric()
                             ->integer()
                             ->minValue(0)
                             ->required()
-                            ->helperText('Masukkan 0 jika stok habis. Nilai tidak boleh negatif.'),
+                            ->helperText("Stok saat ini: {$record->stock} unit. Masukkan jumlah stok baru secara manual (isi 0 jika stok habis)."),
                     ])
                     ->action(function (Product $record, array $data): void {
                         $record->update([

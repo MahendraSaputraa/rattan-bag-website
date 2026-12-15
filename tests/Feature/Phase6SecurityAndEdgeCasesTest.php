@@ -74,8 +74,11 @@ class Phase6SecurityAndEdgeCasesTest extends TestCase
             '/admin',
             '/admin/categories',
             '/admin/products',
+            '/admin/whatsapp-orders',
+            '/admin/testimonials',
             '/admin/visits',
-            '/admin/manage-reseller-settings',
+            '/admin/manage-wholesale-settings',
+            '/admin/manage-store-settings',
         ];
 
         foreach ($adminRoutes as $route) {
@@ -139,14 +142,16 @@ class Phase6SecurityAndEdgeCasesTest extends TestCase
         $this->assertTrue(Hash::check('RahasiaRotan2026!', $admin->password));
     }
 
-    public function test_sec08_visit_tracking_tables_store_no_direct_personal_data(): void
+    public function test_sec08_visit_tracking_and_whatsapp_order_tables_store_no_direct_personal_data(): void
     {
         $visitColumns = Schema::getColumnListing('visits');
         $pageViewColumns = Schema::getColumnListing('page_views');
+        $orderColumns = Schema::getColumnListing('whatsapp_orders');
 
         foreach (['ip', 'ip_address', 'email', 'name', 'phone', 'user_agent'] as $forbiddenColumn) {
             $this->assertNotContains($forbiddenColumn, $visitColumns);
             $this->assertNotContains($forbiddenColumn, $pageViewColumns);
+            $this->assertNotContains($forbiddenColumn, $orderColumns);
         }
     }
 }

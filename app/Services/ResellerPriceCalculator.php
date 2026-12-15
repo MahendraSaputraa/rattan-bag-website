@@ -28,8 +28,8 @@ class ResellerPriceCalculator
             throw new InvalidArgumentException('Quantity must be at least 1.');
         }
 
-        $minQtyThreshold = max(1, (int) Setting::getValue('reseller_min_qty', 20));
-        $discountPercent = max(0.0, min(99.0, (float) Setting::getValue('reseller_discount_percent', 15)));
+        $minQtyThreshold = max(1, (int) Setting::getValue('reseller_min_qty', 10));
+        $discountPercent = max(0.0, min(99.0, (float) Setting::getValue('reseller_discount_percent', 20)));
 
         $isResellerTier = $quantity > $minQtyThreshold;
         $normalSubtotal = $unitPrice * $quantity;

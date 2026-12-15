@@ -65,7 +65,7 @@ class Phase4ResellerCalculatorTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('estimate.is_reseller_tier', true)
             ->assertSet('estimate.total_estimate', 1785000)
-            ->assertSee('Reseller Price (15% off)')
+            ->assertSee('Wholesale Price (15% off)')
             ->assertSee('Rp 1.785.000')
             ->assertSee('https://wa.me/6281238409120?text=');
     }

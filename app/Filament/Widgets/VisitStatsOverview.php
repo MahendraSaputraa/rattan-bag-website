@@ -16,7 +16,7 @@ class VisitStatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $base = Visit::query()->where('is_bot', false);
+        $base = Visit::query()->valid();
 
         $todayCount = (clone $base)
             ->whereDate('started_at', today())

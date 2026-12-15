@@ -44,7 +44,7 @@ class VisitResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('is_bot', false);
+        return parent::getEloquentQuery()->valid();
     }
 
     public static function table(Table $table): Table

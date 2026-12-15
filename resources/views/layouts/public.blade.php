@@ -97,8 +97,18 @@
 
                     <div class="lg:col-span-4 flex flex-col gap-2">
                         <span class="font-label text-xs uppercase tracking-[2px] text-accent mb-1">{{ __('ui.nav.contact') }}</span>
-                        <p class="text-sm text-on-footer/90">{{ __('ui.nav.address') }}</p>
-                        <p class="text-sm text-on-footer/90">{{ __('ui.nav.email') }}</p>
+                        @php
+                            $footerAddress = trim((string) \App\Models\Setting::getValue("store_address_{$currentLocale}", ''))
+                                ?: trim((string) \App\Models\Setting::getValue('store_address_id', ''))
+                                ?: __('ui.nav.address');
+                            $footerEmail = trim((string) \App\Models\Setting::getValue('store_email', ''))
+                                ?: __('ui.nav.email');
+                            $footerHours = trim((string) \App\Models\Setting::getValue("store_hours_{$currentLocale}", ''))
+                                ?: trim((string) \App\Models\Setting::getValue('store_hours_id', ''))
+                                ?: __('ui.nav.hours');
+                        @endphp
+                        <p class="text-sm text-on-footer/90">{{ $footerAddress }}</p>
+                        <p class="text-sm text-on-footer/90">{{ $footerEmail }}</p>
                     </div>
 
                     <div class="lg:col-span-3 flex flex-col gap-2">
@@ -106,7 +116,7 @@
                         <a href="{{ $contactWaUrl }}" target="_blank" rel="noopener noreferrer" class="text-sm text-on-footer underline underline-offset-4 decoration-accent w-fit">
                             +{{ \App\Models\Setting::getValue('whatsapp_number', '6281238409120') }}
                         </a>
-                        <span class="text-sm text-on-footer/75">{{ __('ui.nav.hours') }}</span>
+                        <span class="text-sm text-on-footer/75">{{ $footerHours }}</span>
                     </div>
 
                     <div class="lg:col-span-2 flex flex-col lg:items-end justify-start gap-2">

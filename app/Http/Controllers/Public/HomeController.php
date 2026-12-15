@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Testimonial;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -18,8 +19,15 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        $resellerMinQty = (int) Setting::getValue('reseller_min_qty', 20);
+        $resellerMinQty = (int) Setting::getValue('reseller_min_qty', 10);
 
-        return view('public.home', compact('latestProducts', 'resellerMinQty'));
+        $testimonials = Testimonial::query()
+            ->active()
+            ->orderBy('sort_order')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('public.home', compact('latestProducts', 'resellerMinQty', 'testimonials'));
     }
 }

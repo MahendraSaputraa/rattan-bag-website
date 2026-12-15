@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\ProductController;
+use App\Http\Controllers\Public\WhatsappOrderController;
 use App\Http\Controllers\VisitPingController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,4 +31,13 @@ Route::prefix('{locale}')
         Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('products.show');
         Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
         Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('privacy');
+    });
+
+Route::prefix('{locale}')
+    ->whereIn('locale', ['id', 'en'])
+    ->middleware(['set.locale'])
+    ->group(function () {
+        Route::get('/pesan/{product:slug}', [WhatsappOrderController::class, 'redirect'])
+            ->middleware(['throttle:whatsapp-order'])
+            ->name('whatsapp.order');
     });

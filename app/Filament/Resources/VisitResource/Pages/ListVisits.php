@@ -26,7 +26,7 @@ class ListVisits extends ListRecords
                         fputcsv($handle, ['Waktu Mulai', 'Durasi (Detik)', 'Jumlah Halaman', 'Halaman Awal', 'Bahasa', 'Perangkat']);
 
                         Visit::query()
-                            ->where('is_bot', false)
+                            ->valid()
                             ->orderByDesc('started_at')
                             ->chunk(500, function ($visits) use ($handle): void {
                                 foreach ($visits as $visit) {

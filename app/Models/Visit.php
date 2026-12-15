@@ -17,6 +17,7 @@ class Visit extends Model
         'locale',
         'device_type',
         'is_bot',
+        'is_verified',
     ];
 
     protected function casts(): array
@@ -27,7 +28,13 @@ class Visit extends Model
             'duration_seconds' => 'integer',
             'page_count' => 'integer',
             'is_bot' => 'boolean',
+            'is_verified' => 'boolean',
         ];
+    }
+
+    public function scopeValid(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where('is_bot', false)->where('is_verified', true);
     }
 
     public function pageViews(): HasMany

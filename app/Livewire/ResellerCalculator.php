@@ -3,8 +3,11 @@
 namespace App\Livewire;
 
 use App\Models\Product;
+use App\Models\WhatsappOrder;
 use App\Services\ResellerPriceCalculator;
+use App\Services\WhatsappOrderRecorder;
 use App\Support\PublicHelper;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -102,6 +105,33 @@ class ResellerCalculator extends Component
         ], $this->locale);
 
         return PublicHelper::whatsappUrl($message);
+    }
+
+    public function proceedToWhatsapp(Request $request, WhatsappOrderRecorder $recorder): void
+    {
+        $this->calculateEstimate();
+
+        if (! $this->estimate) {
+            return;
+        }
+
+        $product = Product::query()->active()->find($this->productId);
+
+        if (! $product) {
+            return;
+        }
+
+        $recorder->record(
+            $request,
+            $product,
+            (int) $this->estimate['quantity'],
+            (int) $this->estimate['total_estimate'],
+            $this->locale,
+            WhatsappOrder::SOURCE_CALCULATOR,
+            checkBot: false
+        );
+
+        $this->dispatch('open-whatsapp-url', url: $this->whatsappUrl);
     }
 
     public function render(): View

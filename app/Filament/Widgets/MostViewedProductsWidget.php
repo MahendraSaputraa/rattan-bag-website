@@ -7,6 +7,7 @@ use App\Models\Visit;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Database\Eloquent\Builder;
 
 class MostViewedProductsWidget extends TableWidget
 {
@@ -16,14 +17,16 @@ class MostViewedProductsWidget extends TableWidget
 
     public function table(Table $table): Table
     {
+        $validPageViewConstraint = fn (Builder $query) => $query->whereHas('visit', fn (Builder $v) => $v->valid());
+
         return $table
             ->heading('Produk Paling Sering Dilihat')
             ->query(
                 Product::query()
-                    ->whereHas('pageViews')
+                    ->whereHas('pageViews', $validPageViewConstraint)
                     ->with('category')
-                    ->withCount('pageViews')
-                    ->withAvg('pageViews', 'duration_seconds')
+                    ->withCount(['pageViews' => $validPageViewConstraint])
+                    ->withAvg(['pageViews' => $validPageViewConstraint], 'duration_seconds')
                     ->orderByDesc('page_views_count')
                     ->limit(10)
             )

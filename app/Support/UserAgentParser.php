@@ -105,6 +105,19 @@ class UserAgentParser
         'w3c',
         'feed',
         'rss',
+        'kube-probe',
+        'elb-healthchecker',
+        'uptimerobot',
+        'freshping',
+        'cron-job',
+        'health',
+        'cloudflare',
+        'railway',
+        'render/',
+        'fly.io',
+        'node/',
+        'deno/',
+        'bun/',
     ];
 
     public static function isBot(?string $userAgent): bool

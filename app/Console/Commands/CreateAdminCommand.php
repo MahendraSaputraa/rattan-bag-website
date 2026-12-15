@@ -10,7 +10,7 @@ class CreateAdminCommand extends Command
 {
     protected $signature = 'app:create-admin
         {email : Email akun admin pemilik toko}
-        {name=Admin Bali Beli Handycraft : Nama tampilan admin}
+        {name=Admin BaliBeli Handycraft : Nama tampilan admin}
         {--password= : Kata sandi minimal 8 karakter (opsional, akan diminta interaktif jika kosong)}';
 
     protected $description = 'Buat atau perbarui akun admin panel Filament untuk lingkungan produksi tanpa password bawaan.';

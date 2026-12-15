@@ -41,12 +41,17 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="md:border-r md:border-accent md:pr-6 flex flex-col gap-2">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">{{ __('ui.contact.address_label') }}</span>
-                    <p class="font-body text-base text-on-surface">{{ __('ui.nav.address') }}</p>
+                    <p class="font-body text-base text-on-surface">{{ $storeAddress }}</p>
                     <p class="font-body text-sm text-on-surface/75">{{ __('ui.contact.address_note') }}</p>
+                    @if (filled($storeMapsUrl))
+                        <a href="{{ $storeMapsUrl }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center font-label text-xs font-medium text-primary border-b border-accent pb-0.5 w-fit hover:border-primary transition-colors">
+                            {{ __('ui.contact.maps_cta') }} &rarr;
+                        </a>
+                    @endif
                 </div>
                 <div class="md:border-r md:border-accent md:pr-6 flex flex-col gap-2">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">{{ __('ui.contact.hours_label') }}</span>
-                    <p class="font-body text-base text-on-surface tabular-nums">{{ __('ui.nav.hours') }}</p>
+                    <p class="font-body text-base text-on-surface tabular-nums">{{ $storeHours }}</p>
                     <p class="font-body text-sm text-on-surface/75">{{ __('ui.contact.hours_note') }}</p>
                 </div>
                 <div class="flex flex-col gap-2">
@@ -54,9 +59,24 @@
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="font-body text-base text-on-surface border-b border-accent pb-0.5 w-fit hover:border-primary tabular-nums">
                         WhatsApp: +{{ $whatsappNumber }}
                     </a>
-                    <span class="font-body text-sm text-on-surface/80">{{ __('ui.nav.email') }}</span>
+                    <span class="font-body text-sm text-on-surface/80">{{ $storeEmail }}</span>
                 </div>
             </div>
+
+            @if (filled($storeMapsEmbedUrl))
+                <div class="mt-8 pt-8 border-t border-accent/60">
+                    <h2 class="font-headline text-xl text-on-surface mb-4">{{ __('ui.contact.maps_heading') }}</h2>
+                    <div class="aspect-[16/7] w-full overflow-hidden rounded-sm border border-accent bg-surface">
+                        <iframe
+                            src="{{ $storeMapsEmbedUrl }}"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -65,7 +85,7 @@
             <p class="font-headline text-2xl sm:text-3xl text-on-surface max-w-2xl">
                 {{ __('ui.contact.reseller_prompt', ['min_qty' => $resellerMinQty]) }}
             </p>
-            <a href="{{ route('about') }}#kemitraan-reseller" class="font-label text-sm font-medium text-primary border-b border-accent pb-1 hover:border-primary transition-colors">
+            <a href="{{ route('about') }}#kemitraan-wholesale" class="font-label text-sm font-medium text-primary border-b border-accent pb-1 hover:border-primary transition-colors">
                 {{ __('ui.contact.reseller_link') }}
             </a>
         </div>

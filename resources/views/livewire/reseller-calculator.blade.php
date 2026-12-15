@@ -96,17 +96,32 @@
         @endif
 
         <div class="flex flex-col items-start gap-3 pt-1">
-            <a
-                href="{{ $whatsappUrl }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90"
+            <button
+                type="button"
+                wire:click="proceedToWhatsapp"
+                data-whatsapp-url="{{ $whatsappUrl }}"
+                class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer"
             >
                 {{ __('ui.reseller.cta_whatsapp') }}
-            </a>
+            </button>
             <p class="font-label text-xs text-primary leading-relaxed">
                 {{ __('ui.reseller.disclaimer') }}
             </p>
         </div>
     </form>
 </div>
+
+@script
+<script>
+    $wire.on('open-whatsapp-url', (event) => {
+        const url = event?.url || event?.[0]?.url;
+        if (!url) {
+            return;
+        }
+        const popup = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!popup) {
+            window.location.href = url;
+        }
+    });
+</script>
+@endscript

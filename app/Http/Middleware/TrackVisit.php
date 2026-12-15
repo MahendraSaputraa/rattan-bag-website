@@ -27,7 +27,7 @@ class TrackVisit
             return $response;
         }
 
-        if (! $request->isMethod('GET') || $request->ajax() || $request->hasHeader('X-Livewire') || $request->expectsJson() || $response->getStatusCode() !== 200) {
+        if (! $request->isMethod('GET') || $request->is('up') || $request->ajax() || $request->hasHeader('X-Livewire') || $request->expectsJson() || $response->getStatusCode() !== 200) {
             return $response;
         }
 
@@ -69,6 +69,7 @@ class TrackVisit
                 'locale' => app()->getLocale(),
                 'device_type' => UserAgentParser::deviceType($request->userAgent()),
                 'is_bot' => false,
+                'is_verified' => false,
             ]);
             $request->session()->put('visit_token', $newToken);
         } else {
@@ -76,6 +77,7 @@ class TrackVisit
                 'page_count' => $visit->page_count + 1,
                 'last_active_at' => $now,
                 'duration_seconds' => max(0, (int) $visit->started_at->diffInSeconds($now)),
+                'is_verified' => true,
             ]);
             $request->session()->put('visit_token', $visit->visit_token);
         }
@@ -115,7 +117,7 @@ class TrackVisit
         }
 
         $accept = strtolower((string) $request->header('Accept', ''));
-        if ($accept !== '' && ! str_contains($accept, 'text/html') && ! str_contains($accept, '*/*')) {
+        if ($accept !== '' && ! str_contains($accept, 'text/html')) {
             return true;
         }
 

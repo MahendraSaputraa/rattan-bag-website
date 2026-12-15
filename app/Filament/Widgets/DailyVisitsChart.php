@@ -2,19 +2,29 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Pages\Dashboard;
 use App\Models\Visit;
 use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 
 class DailyVisitsChart extends ChartWidget
 {
+    use InteractsWithPageFilters;
+
     protected static ?int $sort = 2;
 
     protected int|string|array $columnSpan = 'full';
 
-    protected ?string $heading = 'Tren Kunjungan 14 Hari Terakhir';
-
     protected ?string $maxHeight = '280px';
+
+    public function getHeading(): string|Htmlable|null
+    {
+        $resolved = Dashboard::resolvePeriod($this->pageFilters['period'] ?? null);
+
+        return "Tren Kunjungan ({$resolved['label']})";
+    }
 
     protected function getType(): string
     {
@@ -23,22 +33,46 @@ class DailyVisitsChart extends ChartWidget
 
     protected function getData(): array
     {
-        $start = now()->subDays(13)->startOfDay();
+        $resolved = Dashboard::resolvePeriod($this->pageFilters['period'] ?? null);
+        $start = $resolved['start'];
+        $grouping = $resolved['grouping'];
 
         $visits = Visit::query()
-            ->where('is_bot', false)
+            ->valid()
             ->where('started_at', '>=', $start)
-            ->get(['started_at'])
-            ->groupBy(fn (Visit $visit): string => $visit->started_at->format('Y-m-d'));
+            ->get(['started_at']);
 
         $labels = [];
         $counts = [];
 
-        for ($i = 13; $i >= 0; $i--) {
-            $date = Carbon::today()->subDays($i);
-            $key = $date->format('Y-m-d');
-            $labels[] = $date->format('d M');
-            $counts[] = isset($visits[$key]) ? $visits[$key]->count() : 0;
+        if ($grouping === 'day') {
+            $grouped = $visits->groupBy(fn (Visit $visit): string => $visit->started_at->format('Y-m-d'));
+
+            for ($i = 6; $i >= 0; $i--) {
+                $date = Carbon::today()->subDays($i);
+                $key = $date->format('Y-m-d');
+                $labels[] = $date->format('d M');
+                $counts[] = isset($grouped[$key]) ? $grouped[$key]->count() : 0;
+            }
+        } elseif ($grouping === 'week') {
+            $grouped = $visits->groupBy(fn (Visit $visit): string => $visit->started_at->copy()->startOfWeek()->format('Y-m-d'));
+
+            for ($i = 25; $i >= 0; $i--) {
+                $weekStart = Carbon::now()->subWeeks($i)->startOfWeek();
+                $key = $weekStart->format('Y-m-d');
+                $labels[] = $weekStart->format('d M');
+                $counts[] = isset($grouped[$key]) ? $grouped[$key]->count() : 0;
+            }
+        } else {
+            $monthsBack = $resolved['key'] === Dashboard::PERIOD_3_YEARS ? 35 : 11;
+            $grouped = $visits->groupBy(fn (Visit $visit): string => $visit->started_at->format('Y-m'));
+
+            for ($i = $monthsBack; $i >= 0; $i--) {
+                $month = Carbon::now()->subMonths($i)->startOfMonth();
+                $key = $month->format('Y-m');
+                $labels[] = $month->format('M Y');
+                $counts[] = isset($grouped[$key]) ? $grouped[$key]->count() : 0;
+            }
         }
 
         return [

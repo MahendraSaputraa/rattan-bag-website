@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\ManageResellerSettings;
+use App\Filament\Pages\ManageStoreSettings;
+use App\Filament\Pages\ManageWholesaleSettings;
 use App\Filament\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Resources\CategoryResource\Pages\ListCategories;
 use App\Filament\Resources\ProductResource\Pages\CreateProduct;
@@ -107,16 +108,20 @@ class Phase2FilamentAdminTest extends TestCase
         $this->assertSame(5, $product->fresh()->stock);
     }
 
-    public function test_admin_can_update_reseller_and_store_settings(): void
+    public function test_admin_can_update_wholesale_and_store_settings(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
         $this->actingAs($admin);
 
-        Livewire::test(ManageResellerSettings::class)
+        Livewire::test(ManageWholesaleSettings::class)
             ->set('data.reseller_min_qty', 25)
             ->set('data.reseller_discount_percent', 18)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Livewire::test(ManageStoreSettings::class)
             ->set('data.whatsapp_number', '6281234567899')
-            ->set('data.visit_retention_days', 365)
+            ->set('data.visit_retention_days', 1095)
             ->set('data.visit_timeout_minutes', 30)
             ->call('save')
             ->assertHasNoErrors();
@@ -124,5 +129,6 @@ class Phase2FilamentAdminTest extends TestCase
         $this->assertSame('25', Setting::getValue('reseller_min_qty'));
         $this->assertSame('18', Setting::getValue('reseller_discount_percent'));
         $this->assertSame('6281234567899', Setting::getValue('whatsapp_number'));
+        $this->assertSame('1095', Setting::getValue('visit_retention_days'));
     }
 }

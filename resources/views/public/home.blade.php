@@ -22,7 +22,7 @@
                         <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
                             {{ __('ui.home.cta_products') }}
                         </a>
-                        <a href="{{ route('about') }}#kemitraan-reseller" class="inline-block font-label text-sm font-medium text-primary border-b border-accent pb-0.5 hover:border-primary transition-colors">
+                        <a href="{{ route('about') }}#kemitraan-wholesale" class="inline-block font-label text-sm font-medium text-primary border-b border-accent pb-0.5 hover:border-primary transition-colors">
                             {{ __('ui.home.cta_reseller') }}
                         </a>
                     </div>
@@ -125,7 +125,7 @@
                     <p class="font-body text-base text-on-surface/90 max-w-xl leading-relaxed">
                         {{ __('ui.home.reseller_body') }}
                     </p>
-                    <a href="{{ route('about') }}#kemitraan-reseller" class="inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
+                    <a href="{{ route('about') }}#kemitraan-wholesale" class="inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
                         {{ __('ui.home.reseller_cta') }}
                     </a>
                 </div>
@@ -137,4 +137,40 @@
             </div>
         </div>
     </section>
+
+    @if ($testimonials->isNotEmpty())
+        <section class="w-full bg-surface-alt py-10 md:py-14 border-t border-accent/40">
+            <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+                <div class="flex flex-col items-start gap-2 mb-8">
+                    <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
+                        {{ __('ui.testimonials.eyebrow') }}
+                    </span>
+                    <h2 class="font-headline text-2xl sm:text-3xl text-on-surface">
+                        {{ __('ui.testimonials.title') }}
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach ($testimonials as $testimonial)
+                        <article class="bg-surface border border-accent/70 rounded-sm p-6 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="text-primary text-sm mb-3 tracking-widest" aria-label="{{ $testimonial->rating }}/5">
+                                    {{ str_repeat('★', $testimonial->rating) }}{{ str_repeat('☆', max(0, 5 - $testimonial->rating)) }}
+                                </div>
+                                <p class="font-body text-sm sm:text-base text-on-surface/90 leading-relaxed">
+                                    “{{ $testimonial->translated('content') }}”
+                                </p>
+                            </div>
+                            <div class="border-t border-accent/50 pt-3">
+                                <p class="font-headline text-base text-on-surface">{{ $testimonial->buyer_name }}</p>
+                                @if (filled($testimonial->translated('buyer_role')))
+                                    <p class="font-label text-xs text-primary">{{ $testimonial->translated('buyer_role') }}</p>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection

@@ -14,7 +14,7 @@ class PruneOldVisitsCommand extends Command
 
     public function handle(): int
     {
-        $retentionDays = max(1, (int) Setting::getValue('visit_retention_days', 365));
+        $retentionDays = max(1, (int) Setting::getValue('visit_retention_days', 1095));
         $cutoff = now()->subDays($retentionDays);
 
         $deletedTotal = 0;

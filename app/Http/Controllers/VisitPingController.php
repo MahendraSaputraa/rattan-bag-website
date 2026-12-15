@@ -38,6 +38,7 @@ class VisitPingController extends Controller
         $visit->update([
             'last_active_at' => $now,
             'duration_seconds' => max(0, (int) $visit->started_at->diffInSeconds($now)),
+            'is_verified' => true,
         ]);
 
         if (config('tracking.track_page_views', true)) {

@@ -27,6 +27,9 @@ class Product extends Model
         'cultural_narrative_en',
         'price',
         'stock',
+        'weight_grams',
+        'preorder_lead_time_id',
+        'preorder_lead_time_en',
         'stock_updated_at',
         'is_active',
     ];
@@ -36,6 +39,7 @@ class Product extends Model
         return [
             'price' => 'integer',
             'stock' => 'integer',
+            'weight_grams' => 'integer',
             'stock_updated_at' => 'datetime',
             'is_active' => 'boolean',
         ];
@@ -66,6 +70,30 @@ class Product extends Model
     public function pageViews(): HasMany
     {
         return $this->hasMany(PageView::class);
+    }
+
+    public function whatsappOrders(): HasMany
+    {
+        return $this->hasMany(WhatsappOrder::class);
+    }
+
+    public function formattedWeight(?string $locale = null): ?string
+    {
+        if ($this->weight_grams === null || $this->weight_grams <= 0) {
+            return null;
+        }
+
+        $loc = $locale ?? app()->getLocale();
+
+        if ($this->weight_grams >= 1000) {
+            $kg = $this->weight_grams / 1000;
+            $decimalSep = $loc === 'id' ? ',' : '.';
+            $formatted = rtrim(rtrim(number_format($kg, 2, $decimalSep, ''), '0'), $decimalSep);
+
+            return "{$formatted} kg";
+        }
+
+        return $loc === 'en' ? "{$this->weight_grams} g" : "{$this->weight_grams} gram";
     }
 
     public function scopeActive(Builder $query): Builder

@@ -24,8 +24,9 @@ class Phase1DatabaseFoundationTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame('20', Setting::getValue('reseller_min_qty'));
-        $this->assertSame('15', Setting::getValue('reseller_discount_percent'));
+        $this->assertSame('10', Setting::getValue('reseller_min_qty'));
+        $this->assertSame('20', Setting::getValue('reseller_discount_percent'));
+        $this->assertSame('1095', Setting::getValue('visit_retention_days'));
         $this->assertTrue(User::query()->where('is_admin', true)->exists());
         $this->assertGreaterThanOrEqual(4, Category::query()->count());
         $this->assertGreaterThanOrEqual(8, Product::query()->count());

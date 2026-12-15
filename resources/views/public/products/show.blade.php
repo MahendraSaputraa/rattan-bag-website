@@ -102,9 +102,44 @@
                         {!! nl2br(e($product->translated('description'))) !!}
                     </div>
 
+                    @php
+                        $formattedWeight = $product->formattedWeight();
+                        $leadTime = $product->translated('preorder_lead_time');
+                        if (! filled($leadTime)) {
+                            $loc = app()->getLocale();
+                            $leadTime = trim((string) \App\Models\Setting::getValue("wholesale_lead_time_{$loc}", ''))
+                                ?: trim((string) \App\Models\Setting::getValue('wholesale_lead_time_id', ''));
+                        }
+                    @endphp
+                    @if ($formattedWeight || filled($leadTime))
+                        <div class="w-full border-t border-b border-accent/60 py-3 flex flex-col gap-2 text-sm">
+                            @if ($formattedWeight)
+                                <div class="flex items-baseline justify-between gap-4">
+                                    <span class="font-label text-primary">{{ __('ui.catalog.weight_label') }}</span>
+                                    <span class="font-body font-medium text-on-surface tabular-nums">
+                                        {{ $formattedWeight }}
+                                        <span class="text-xs font-normal text-on-surface/65">({{ __('ui.catalog.weight_note') }})</span>
+                                    </span>
+                                </div>
+                            @endif
+                            @if (filled($leadTime))
+                                <div class="flex items-baseline justify-between gap-4">
+                                    <span class="font-label text-primary">{{ __('ui.catalog.lead_time_label') }}</span>
+                                    <span class="font-body font-medium text-on-surface">{{ $leadTime }}</span>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
+                    @php
+                        $orderActionUrl = $outOfStock
+                            ? $whatsappProductUrl
+                            : route('whatsapp.order', ['locale' => app()->getLocale(), 'product' => $product->slug]);
+                    @endphp
+
                     <div class="w-full pt-2 flex flex-col gap-3">
                         <a
-                            href="{{ $whatsappProductUrl }}"
+                            href="{{ $orderActionUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90"

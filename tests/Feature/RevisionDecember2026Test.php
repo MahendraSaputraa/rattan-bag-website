@@ -1,0 +1,391 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\ManageStoreSettings;
+use App\Filament\Resources\ProductResource\Pages\ListProducts;
+use App\Filament\Resources\TestimonialResource\Pages\CreateTestimonial;
+use App\Filament\Resources\WhatsappOrderResource;
+use App\Filament\Resources\WhatsappOrderResource\Pages\ListWhatsappOrders;
+use App\Filament\Widgets\DailyVisitsChart;
+use App\Filament\Widgets\MostPurchasedProductsWidget;
+use App\Filament\Widgets\VisitStatsOverview;
+use App\Livewire\Admin\WhatsappOrderConfirmationModal;
+use App\Livewire\ResellerCalculator;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Models\Testimonial;
+use App\Models\User;
+use App\Models\Visit;
+use App\Models\WhatsappOrder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class RevisionDecember2026Test extends TestCase
+{
+    use RefreshDatabase;
+
+    private const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+
+    public function test_scenario_37_whatsapp_order_from_detail_and_calculator_with_dedup_and_bot_filter(): void
+    {
+        Setting::setValue('whatsapp_number', '6281238409120');
+        Setting::setValue('reseller_min_qty', '10');
+        Setting::setValue('reseller_discount_percent', '20');
+
+        $category = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'slug' => 'tas-ata-bulat-klasik',
+            'name_id' => 'Tas Ata Bulat Klasik',
+            'price' => 185000,
+            'stock' => 12,
+        ]);
+
+        // Bot request should not record an order
+        $this->withHeader('User-Agent', 'UptimeRobot/2.0')
+            ->get('/id/pesan/'.$product->slug)
+            ->assertRedirect();
+
+        $this->assertDatabaseCount('whatsapp_orders', 0);
+
+        // Normal browser click records 1 pending order and redirects 302 to wa.me
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->get('/id/pesan/'.$product->slug)
+            ->assertRedirect('https://wa.me/6281238409120?text='.rawurlencode('Halo BaliBeli Handycraft, saya ingin memesan / menanyakan ketersediaan produk "Tas Ata Bulat Klasik".'));
+
+        $this->assertDatabaseCount('whatsapp_orders', 1);
+        $this->assertDatabaseHas('whatsapp_orders', [
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'estimated_total' => 185000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        // Repeat click within 10 minutes from same session should deduplicate
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->get('/id/pesan/'.$product->slug)
+            ->assertRedirect();
+
+        $this->assertDatabaseCount('whatsapp_orders', 1);
+
+        // Out-of-stock product should not record an order
+        $outOfStock = Product::factory()->outOfStock()->create([
+            'category_id' => $category->id,
+            'slug' => 'tas-habis-test',
+        ]);
+
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->get('/id/pesan/'.$outOfStock->slug)
+            ->assertRedirect();
+
+        $this->assertDatabaseCount('whatsapp_orders', 1);
+
+        // Calculator records order with qty & discounted estimated_total
+        Livewire::test(ResellerCalculator::class)
+            ->set('productId', $product->id)
+            ->set('quantity', '25')
+            ->call('proceedToWhatsapp')
+            ->assertDispatched('open-whatsapp-url');
+
+        $this->assertDatabaseHas('whatsapp_orders', [
+            'product_id' => $product->id,
+            'quantity' => 25,
+            'estimated_total' => 3700000,
+            'source' => WhatsappOrder::SOURCE_CALCULATOR,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+    }
+
+    public function test_scenario_38_confirm_order_jadi_beli_shows_reminder_without_auto_deducting_stock_and_updates_most_purchased(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $category = Category::factory()->create(['name_id' => 'Tas Bulat']);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'code' => 'BBH-101',
+            'name_id' => 'Tas Ata Bulat Klasik',
+            'price' => 185000,
+            'stock' => 30,
+        ]);
+
+        $order = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 25,
+            'estimated_total' => 3700000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_CALCULATOR,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(WhatsappOrderConfirmationModal::class)
+            ->assertSet('isOpen', true)
+            ->assertSee('Tas Ata Bulat Klasik')
+            ->call('confirmOrder', $order->id)
+            ->assertDispatched('whatsapp-order-updated')
+            ->assertSee('Kurangi stok Tas Ata Bulat Klasik sebanyak 25 unit')
+            ->assertSee('Perbarui Stok');
+
+        $order->refresh();
+        $this->assertSame(WhatsappOrder::STATUS_CONFIRMED, $order->status);
+        $this->assertNotNull($order->confirmed_at);
+        $this->assertSame(30, $product->fresh()->stock);
+
+        Livewire::test(MostPurchasedProductsWidget::class, ['pageFilters' => ['period' => Dashboard::PERIOD_1_WEEK]])
+            ->assertSee('Tas Ata Bulat Klasik')
+            ->assertSee('BBH-101')
+            ->assertSee('25 unit');
+    }
+
+    public function test_scenario_39_cancel_order_sets_batal_and_keeps_stock_unchanged(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = Product::factory()->create(['stock' => 15]);
+
+        $order = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 5,
+            'estimated_total' => 925000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(WhatsappOrderConfirmationModal::class)
+            ->assertSet('isOpen', true)
+            ->call('cancelOrder', $order->id)
+            ->assertSet('isOpen', false);
+
+        $order->refresh();
+        $this->assertSame(WhatsappOrder::STATUS_CANCELLED, $order->status);
+        $this->assertNotNull($order->confirmed_at);
+        $this->assertSame(15, $product->fresh()->stock);
+    }
+
+    public function test_remind_later_and_no_pending_orders_modal_behavior(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+
+        // No pending orders -> modal does not appear
+        Livewire::test(WhatsappOrderConfirmationModal::class)
+            ->assertSet('isOpen', false);
+
+        $product = Product::factory()->create();
+        $order = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'estimated_total' => 300000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        // With pending order -> modal opens, Ingatkan Nanti closes for current session
+        Livewire::test(WhatsappOrderConfirmationModal::class)
+            ->assertSet('isOpen', true)
+            ->call('remindLater')
+            ->assertSet('isOpen', false);
+
+        $this->assertTrue(session()->get('whatsapp_order_modal_dismissed'));
+        $this->assertSame(WhatsappOrder::STATUS_PENDING, $order->fresh()->status);
+
+        // Next session -> modal opens again
+        session()->forget('whatsapp_order_modal_dismissed');
+        Livewire::test(WhatsappOrderConfirmationModal::class)
+            ->assertSet('isOpen', true);
+    }
+
+    public function test_update_stock_query_param_and_whatsapp_order_resource_badge(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = Product::factory()->create(['stock' => 20]);
+
+        WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 3,
+            'estimated_total' => 450000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        $this->assertSame('1', WhatsappOrderResource::getNavigationBadge());
+
+        $this->actingAs($admin);
+
+        $this->get('/admin/whatsapp-orders')
+            ->assertOk()
+            ->assertSee($product->name_id);
+
+        Livewire::test(ListWhatsappOrders::class)
+            ->assertSee($product->name_id);
+
+        $this->get('/admin/products?update_stock='.$product->id)
+            ->assertOk()
+            ->assertSee("mountAction('updateStock'", false);
+    }
+
+    public function test_dashboard_global_period_filter_updates_chart_and_purchased_widget(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = Product::factory()->create(['name_id' => 'Tas Periode Lama']);
+
+        WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 12,
+            'estimated_total' => 2400000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_CALCULATOR,
+            'status' => WhatsappOrder::STATUS_CONFIRMED,
+            'confirmed_at' => now()->subMonths(8),
+        ]);
+
+        Visit::query()->create([
+            'visit_token' => (string) Str::uuid(),
+            'started_at' => now()->subMonths(2),
+            'last_active_at' => now()->subMonths(2),
+            'duration_seconds' => 60,
+            'page_count' => 2,
+            'landing_page' => '/id',
+            'locale' => 'id',
+            'device_type' => 'desktop',
+            'is_bot' => false,
+            'is_verified' => true,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(DailyVisitsChart::class, ['pageFilters' => ['period' => Dashboard::PERIOD_3_YEARS]])
+            ->assertSee('Tren Kunjungan (3 Tahun Terakhir)');
+
+        // Not visible in 1_week, visible in 1_year
+        Livewire::test(MostPurchasedProductsWidget::class, ['pageFilters' => ['period' => Dashboard::PERIOD_1_WEEK]])
+            ->assertDontSee('Tas Periode Lama');
+
+        Livewire::test(MostPurchasedProductsWidget::class, ['pageFilters' => ['period' => Dashboard::PERIOD_1_YEAR]])
+            ->assertSee('Tas Periode Lama')
+            ->assertSee('12 unit');
+    }
+
+    public function test_fake_visit_filtering_verification_and_clean_suspected_command(): void
+    {
+        // Requests with Accept: */* or uptime monitor UA should be ignored
+        $this->withHeaders([
+            'User-Agent' => self::BROWSER_UA,
+            'Accept' => '*/*',
+        ])->get('/id')->assertOk();
+
+        $this->withHeaders([
+            'User-Agent' => 'Mozilla/5.0 UptimeMonitor/1.0',
+            'Accept' => 'text/html',
+        ])->get('/id')->assertOk();
+
+        $this->assertDatabaseCount('visits', 0);
+
+        // Single HTML GET starts unverified visit (not counted in dashboard until ping or 2nd page)
+        $this->withHeaders([
+            'User-Agent' => self::BROWSER_UA,
+            'Accept' => 'text/html',
+        ])->get('/id')->assertOk();
+
+        $visit = Visit::query()->firstOrFail();
+        $this->assertFalse($visit->is_verified);
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+        Livewire::test(VisitStatsOverview::class)
+            ->assertSee('0');
+
+        // Ping verifies visit
+        $this->post('/visit/ping')->assertNoContent();
+        $this->assertTrue($visit->fresh()->is_verified);
+
+        // Create suspected legacy visits and test dry-run + execute
+        $suspected = Visit::query()->create([
+            'visit_token' => (string) Str::uuid(),
+            'started_at' => now()->subDays(3),
+            'last_active_at' => now()->subDays(3),
+            'duration_seconds' => 0,
+            'page_count' => 1,
+            'landing_page' => '/id',
+            'locale' => 'id',
+            'device_type' => 'desktop',
+            'is_bot' => false,
+            'is_verified' => true,
+        ]);
+
+        $this->artisan('visits:clean-suspected --dry-run')->assertSuccessful();
+        $this->assertFalse($suspected->fresh()->is_bot);
+
+        $this->artisan('visits:clean-suspected')->assertSuccessful();
+        $this->assertTrue($suspected->fresh()->is_bot);
+        $this->assertFalse($suspected->fresh()->is_verified);
+    }
+
+    public function test_store_settings_part_8_and_wholesale_extras_part_9(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+
+        Livewire::test(ManageStoreSettings::class)
+            ->set('data.whatsapp_number', '6281999888777')
+            ->set('data.store_email', 'kontak@balibeli.id')
+            ->set('data.store_address_id', 'Jl. Sukawati No. 88, Gianyar')
+            ->set('data.store_hours_id', 'Setiap hari, 08.00 – 18.00 WITA')
+            ->set('data.store_maps_url', 'https://maps.google.com/?q=-8.59,115.28')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Livewire::test(CreateTestimonial::class)
+            ->fillForm([
+                'buyer_name' => 'Ni Luh Sari',
+                'buyer_role_id' => 'Pemilik Butik, Ubud',
+                'content_id' => 'Anyamannya sangat rapi dan kuat untuk stok butik kami.',
+                'rating' => 5,
+                'is_active' => true,
+                'sort_order' => 1,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        auth()->logout();
+
+        $product = Product::factory()->create([
+            'slug' => 'tas-berat-test',
+            'weight_grams' => 650,
+            'preorder_lead_time_id' => '10 hari kerja',
+        ]);
+
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee('Ni Luh Sari')
+            ->assertSee('Anyamannya sangat rapi dan kuat untuk stok butik kami.');
+
+        $this->get('/id/kontak')
+            ->assertOk()
+            ->assertSee('Jl. Sukawati No. 88, Gianyar')
+            ->assertSee('kontak@balibeli.id')
+            ->assertSee('Setiap hari, 08.00 – 18.00 WITA')
+            ->assertSee('https://maps.google.com/?q=-8.59,115.28');
+
+        $this->get('/id/tentang-kami')
+            ->assertOk()
+            ->assertSee('Boleh campur model');
+
+        $this->get('/id/produk/'.$product->slug)
+            ->assertOk()
+            ->assertSee('650 gram')
+            ->assertSee('10 hari kerja');
+    }
+}

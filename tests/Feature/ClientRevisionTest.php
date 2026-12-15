@@ -26,7 +26,7 @@ class ClientRevisionTest extends TestCase
 
         $response->assertOk()
             ->assertSee('images/brand/logo.png', false)
-            ->assertSee('Bali Beli Handycraft');
+            ->assertSee('BaliBeli Handycraft');
     }
 
     public function test_hero_title_splits_into_two_lines_in_id_and_en(): void

@@ -111,23 +111,25 @@ class ManageWholesaleSettings extends Page
 
     public function save(): void
     {
-        $validated = Validator::make($this->data ?? [], [
-            'reseller_min_qty' => ['required', 'integer', 'min:1'],
-            'reseller_discount_percent' => ['required', 'numeric', 'min:0', 'max:99'],
-            'wholesale_allow_mix_models' => ['boolean'],
-            'wholesale_mix_note_id' => ['nullable', 'string', 'max:500'],
-            'wholesale_mix_note_en' => ['nullable', 'string', 'max:500'],
-            'wholesale_lead_time_id' => ['nullable', 'string', 'max:150'],
-            'wholesale_lead_time_en' => ['nullable', 'string', 'max:150'],
+        $validated = Validator::make(['data' => $this->data ?? []], [
+            'data.reseller_min_qty' => ['required', 'integer', 'min:1'],
+            'data.reseller_discount_percent' => ['required', 'numeric', 'min:0', 'max:99'],
+            'data.wholesale_allow_mix_models' => ['boolean'],
+            'data.wholesale_mix_note_id' => ['nullable', 'string', 'max:500'],
+            'data.wholesale_mix_note_en' => ['nullable', 'string', 'max:500'],
+            'data.wholesale_lead_time_id' => ['nullable', 'string', 'max:150'],
+            'data.wholesale_lead_time_en' => ['nullable', 'string', 'max:150'],
         ])->validate();
 
-        Setting::setValue('reseller_min_qty', $validated['reseller_min_qty']);
-        Setting::setValue('reseller_discount_percent', $validated['reseller_discount_percent']);
-        Setting::setValue('wholesale_allow_mix_models', ! empty($validated['wholesale_allow_mix_models']) ? '1' : '0');
-        Setting::setValue('wholesale_mix_note_id', $validated['wholesale_mix_note_id'] ?? '');
-        Setting::setValue('wholesale_mix_note_en', $validated['wholesale_mix_note_en'] ?? '');
-        Setting::setValue('wholesale_lead_time_id', $validated['wholesale_lead_time_id'] ?? '');
-        Setting::setValue('wholesale_lead_time_en', $validated['wholesale_lead_time_en'] ?? '');
+        $data = $validated['data'];
+
+        Setting::setValue('reseller_min_qty', $data['reseller_min_qty']);
+        Setting::setValue('reseller_discount_percent', $data['reseller_discount_percent']);
+        Setting::setValue('wholesale_allow_mix_models', ! empty($data['wholesale_allow_mix_models']) ? '1' : '0');
+        Setting::setValue('wholesale_mix_note_id', $data['wholesale_mix_note_id'] ?? '');
+        Setting::setValue('wholesale_mix_note_en', $data['wholesale_mix_note_en'] ?? '');
+        Setting::setValue('wholesale_lead_time_id', $data['wholesale_lead_time_id'] ?? '');
+        Setting::setValue('wholesale_lead_time_en', $data['wholesale_lead_time_en'] ?? '');
 
         Notification::make()
             ->success()

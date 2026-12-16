@@ -1,19 +1,245 @@
 <div>
     @if ($isOpen && ($pendingOrders->isNotEmpty() || $lastConfirmedReminder !== null))
+        <style>
+            .bbh-wa-modal-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+                background: rgba(9, 9, 11, 0.72);
+                backdrop-filter: blur(4px);
+            }
+            .bbh-wa-modal-dialog {
+                width: 100%;
+                max-width: 46rem;
+                max-height: 88vh;
+                display: flex;
+                flex-direction: column;
+                border-radius: 0.75rem;
+                padding: 1.5rem;
+                background: #ffffff;
+                color: #18181b;
+                border: 1px solid #e4e4e7;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            }
+            .dark .bbh-wa-modal-dialog {
+                background: #18181b;
+                color: #f4f4f5;
+                border-color: rgba(255, 255, 255, 0.12);
+            }
+            .bbh-wa-modal-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+            .bbh-wa-modal-title {
+                margin: 0;
+                font-size: 1.125rem;
+                font-weight: 600;
+                line-height: 1.4;
+                color: #09090b;
+            }
+            .dark .bbh-wa-modal-title {
+                color: #ffffff;
+            }
+            .bbh-wa-modal-subtitle {
+                margin: 0.25rem 0 0;
+                font-size: 0.875rem;
+                color: #52525b;
+            }
+            .dark .bbh-wa-modal-subtitle {
+                color: #a1a1aa;
+            }
+            .bbh-wa-modal-close {
+                border: none;
+                background: transparent;
+                color: #71717a;
+                padding: 0.375rem;
+                border-radius: 0.5rem;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .bbh-wa-modal-close:hover {
+                background: #f4f4f5;
+                color: #18181b;
+            }
+            .dark .bbh-wa-modal-close:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: #ffffff;
+            }
+            .bbh-wa-modal-list {
+                margin-top: 1.25rem;
+                overflow-y: auto;
+                flex: 1 1 auto;
+                padding-right: 0.25rem;
+            }
+            .bbh-wa-modal-cols {
+                display: grid;
+                grid-template-columns: 5fr 2fr 2fr 3fr;
+                gap: 0.75rem;
+                padding: 0 0.75rem 0.5rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #71717a;
+            }
+            .dark .bbh-wa-modal-cols {
+                color: #a1a1aa;
+            }
+            .bbh-wa-modal-row {
+                display: grid;
+                grid-template-columns: 5fr 2fr 2fr 3fr;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.75rem;
+                border-radius: 0.5rem;
+                border: 1px solid #e4e4e7;
+                background: #fafafa;
+                margin-bottom: 0.5rem;
+            }
+            .dark .bbh-wa-modal-row {
+                border-color: rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.04);
+            }
+            @media (max-width: 640px) {
+                .bbh-wa-modal-cols {
+                    display: none;
+                }
+                .bbh-wa-modal-row {
+                    grid-template-columns: 1fr;
+                }
+                .bbh-wa-modal-actions {
+                    justify-content: flex-start !important;
+                }
+            }
+            .bbh-wa-modal-product {
+                margin: 0;
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: #09090b;
+            }
+            .dark .bbh-wa-modal-product {
+                color: #ffffff;
+            }
+            .bbh-wa-modal-time {
+                margin: 0.125rem 0 0;
+                font-size: 0.75rem;
+                color: #71717a;
+            }
+            .dark .bbh-wa-modal-time {
+                color: #a1a1aa;
+            }
+            .bbh-wa-modal-qty,
+            .bbh-wa-modal-total {
+                font-size: 0.875rem;
+                font-variant-numeric: tabular-nums;
+            }
+            .bbh-wa-modal-total {
+                font-weight: 600;
+            }
+            .bbh-wa-modal-actions {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 0.5rem;
+            }
+            .bbh-wa-btn-primary {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: none;
+                border-radius: 0.5rem;
+                background: #d97706;
+                color: #ffffff;
+                padding: 0.45rem 0.75rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+                cursor: pointer;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+            .bbh-wa-btn-primary:hover {
+                background: #b45309;
+            }
+            .bbh-wa-btn-secondary {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 0.5rem;
+                border: 1px solid #d4d4d8;
+                background: #ffffff;
+                color: #27272a;
+                padding: 0.45rem 0.75rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .bbh-wa-btn-secondary:hover {
+                background: #f4f4f5;
+            }
+            .dark .bbh-wa-btn-secondary {
+                border-color: rgba(255, 255, 255, 0.2);
+                background: transparent;
+                color: #e4e4e7;
+            }
+            .dark .bbh-wa-btn-secondary:hover {
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .bbh-wa-modal-reminder {
+                margin-top: 1rem;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                border-radius: 0.5rem;
+                border: 1px solid #fbbf24;
+                background: #fffbeb;
+                padding: 0.875rem 1rem;
+                font-size: 0.875rem;
+                color: #78350f;
+            }
+            .dark .bbh-wa-modal-reminder {
+                border-color: rgba(245, 158, 11, 0.55);
+                background: rgba(245, 158, 11, 0.12);
+                color: #fde68a;
+            }
+            .bbh-wa-modal-footer {
+                margin-top: 1.25rem;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 0.75rem;
+            }
+            .bbh-wa-btn-footer {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+        </style>
+
         <div
-            class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-xs"
+            class="bbh-wa-modal-backdrop"
             role="dialog"
             aria-modal="true"
             aria-labelledby="wa-order-modal-title"
         >
-            <div class="w-full max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-gray-900">
-                <div class="flex items-start justify-between gap-4">
+            <div class="bbh-wa-modal-dialog">
+                <div class="bbh-wa-modal-header">
                     <div>
-                        <h2 id="wa-order-modal-title" class="text-lg font-semibold text-gray-950 dark:text-white">
+                        <h2 id="wa-order-modal-title" class="bbh-wa-modal-title">
                             Konfirmasi Pesanan WhatsApp
                         </h2>
                         @if ($pendingOrders->isNotEmpty())
-                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                            <p class="bbh-wa-modal-subtitle">
                                 Ada {{ $pendingOrders->count() }} pesanan yang belum dikonfirmasi. Apakah pembeli jadi membeli?
                             </p>
                         @endif
@@ -22,51 +248,51 @@
                     <button
                         type="button"
                         wire:click="remindLater"
-                        class="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-gray-200"
+                        class="bbh-wa-modal-close"
                         aria-label="Tutup"
                     >
-                        <x-filament::icon icon="heroicon-o-x-mark" class="h-5 w-5" />
+                        <x-filament::icon icon="heroicon-o-x-mark" style="width: 1.25rem; height: 1.25rem;" />
                     </button>
                 </div>
 
                 @if ($pendingOrders->isNotEmpty())
-                    <div class="mt-5 max-h-80 overflow-y-auto">
-                        <div class="mb-2 hidden grid-cols-12 gap-3 px-3 text-xs font-medium tracking-wider text-gray-500 uppercase sm:grid dark:text-gray-400">
-                            <div class="col-span-5">Produk</div>
-                            <div class="col-span-2">Jumlah</div>
-                            <div class="col-span-2">Estimasi</div>
-                            <div class="col-span-3 text-right">Aksi</div>
+                    <div class="bbh-wa-modal-list">
+                        <div class="bbh-wa-modal-cols">
+                            <div>Produk</div>
+                            <div>Jumlah</div>
+                            <div>Estimasi</div>
+                            <div style="text-align: right;">Aksi</div>
                         </div>
 
-                        <div class="space-y-2">
+                        <div>
                             @foreach ($pendingOrders as $order)
-                                <div class="grid grid-cols-1 items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:grid-cols-12 dark:border-white/10 dark:bg-white/5">
-                                    <div class="sm:col-span-5">
-                                        <p class="text-sm font-medium text-gray-950 dark:text-white">
+                                <div class="bbh-wa-modal-row">
+                                    <div>
+                                        <p class="bbh-wa-modal-product">
                                             {{ $order->product?->name_id ?? 'Produk dihapus' }}
                                         </p>
-                                        <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                        <p class="bbh-wa-modal-time">
                                             {{ $order->created_at?->translatedFormat('d M Y, H.i') }}
                                         </p>
                                     </div>
-                                    <div class="text-sm text-gray-700 sm:col-span-2 dark:text-gray-200">
+                                    <div class="bbh-wa-modal-qty">
                                         {{ $order->quantity }} unit
                                     </div>
-                                    <div class="text-sm font-medium text-gray-900 tabular-nums sm:col-span-2 dark:text-gray-100">
+                                    <div class="bbh-wa-modal-total">
                                         {{ $order->formattedEstimatedTotal() }}
                                     </div>
-                                    <div class="flex items-center justify-end gap-2 sm:col-span-3">
+                                    <div class="bbh-wa-modal-actions">
                                         <button
                                             type="button"
                                             wire:click="confirmOrder({{ $order->id }})"
-                                            class="inline-flex items-center rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-500"
+                                            class="bbh-wa-btn-primary"
                                         >
                                             Jadi Beli
                                         </button>
                                         <button
                                             type="button"
                                             wire:click="cancelOrder({{ $order->id }})"
-                                            class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-white/20 dark:bg-transparent dark:text-gray-200 dark:hover:bg-white/10"
+                                            class="bbh-wa-btn-secondary"
                                         >
                                             Batal
                                         </button>
@@ -78,26 +304,26 @@
                 @endif
 
                 @if ($lastConfirmedReminder !== null)
-                    <div class="mt-4 flex flex-col justify-between gap-3 rounded-lg border border-amber-400 bg-amber-50 p-3.5 sm:flex-row sm:items-center dark:border-amber-500/60 dark:bg-amber-500/10">
-                        <div class="text-sm text-amber-900 dark:text-amber-200">
-                            <p class="font-semibold">Pengingat Perbarui Stok:</p>
-                            <p>"Kurangi stok {{ $lastConfirmedReminder['product_name'] }} sebanyak {{ $lastConfirmedReminder['quantity'] }} unit"</p>
+                    <div class="bbh-wa-modal-reminder">
+                        <div>
+                            <p style="margin: 0; font-weight: 600;">Pengingat Perbarui Stok:</p>
+                            <p style="margin: 0.125rem 0 0;">"Kurangi stok {{ $lastConfirmedReminder['product_name'] }} sebanyak {{ $lastConfirmedReminder['quantity'] }} unit"</p>
                         </div>
                         <a
                             href="{{ $lastConfirmedReminder['update_stock_url'] }}"
-                            class="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-amber-500"
+                            class="bbh-wa-btn-primary"
                         >
                             Perbarui Stok
                         </a>
                     </div>
                 @endif
 
-                <div class="mt-5 flex items-center justify-end gap-3">
+                <div class="bbh-wa-modal-footer">
                     @if ($pendingOrders->isEmpty())
                         <button
                             type="button"
                             wire:click="closeModal"
-                            class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/20 dark:bg-transparent dark:text-gray-200 dark:hover:bg-white/10"
+                            class="bbh-wa-btn-secondary bbh-wa-btn-footer"
                         >
                             Tutup
                         </button>
@@ -105,7 +331,7 @@
                         <button
                             type="button"
                             wire:click="remindLater"
-                            class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-white/20 dark:bg-transparent dark:text-gray-200 dark:hover:bg-white/10"
+                            class="bbh-wa-btn-secondary bbh-wa-btn-footer"
                         >
                             Ingatkan Nanti
                         </button>

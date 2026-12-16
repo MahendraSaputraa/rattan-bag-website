@@ -6,6 +6,7 @@ use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ManageStoreSettings;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Filament\Resources\TestimonialResource\Pages\CreateTestimonial;
+use App\Filament\Resources\VisitResource\Pages\ListVisits;
 use App\Filament\Resources\WhatsappOrderResource;
 use App\Filament\Resources\WhatsappOrderResource\Pages\ListWhatsappOrders;
 use App\Filament\Widgets\DailyVisitsChart;
@@ -14,6 +15,7 @@ use App\Filament\Widgets\VisitStatsOverview;
 use App\Livewire\Admin\WhatsappOrderConfirmationModal;
 use App\Livewire\ResellerCalculator;
 use App\Models\Category;
+use App\Models\PageView;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Testimonial;
@@ -387,5 +389,118 @@ class RevisionDecember2026Test extends TestCase
             ->assertOk()
             ->assertSee('650 gram')
             ->assertSee('10 hari kerja');
+    }
+
+    public function test_admin_can_delete_individual_and_all_visit_records(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $visit1 = Visit::query()->create([
+            'visit_token' => (string) Str::uuid(),
+            'started_at' => now()->subHours(2),
+            'last_active_at' => now()->subHours(2),
+            'duration_seconds' => 45,
+            'page_count' => 2,
+            'landing_page' => '/id',
+            'locale' => 'id',
+            'device_type' => 'desktop',
+            'is_bot' => false,
+            'is_verified' => true,
+        ]);
+
+        $visit2 = Visit::query()->create([
+            'visit_token' => (string) Str::uuid(),
+            'started_at' => now()->subHour(),
+            'last_active_at' => now()->subHour(),
+            'duration_seconds' => 30,
+            'page_count' => 1,
+            'landing_page' => '/en',
+            'locale' => 'en',
+            'device_type' => 'mobile',
+            'is_bot' => false,
+            'is_verified' => true,
+        ]);
+
+        PageView::query()->create([
+            'visit_id' => $visit1->id,
+            'page_url' => '/id',
+            'viewed_at' => now()->subHours(2),
+            'duration_seconds' => 45,
+        ]);
+
+        PageView::query()->create([
+            'visit_id' => $visit2->id,
+            'page_url' => '/en',
+            'viewed_at' => now()->subHour(),
+            'duration_seconds' => 30,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(ListVisits::class)
+            ->callTableAction('delete', $visit1);
+
+        $this->assertDatabaseMissing('visits', ['id' => $visit1->id]);
+        $this->assertDatabaseHas('visits', ['id' => $visit2->id]);
+        $this->assertDatabaseCount('page_views', 1);
+
+        Livewire::test(ListVisits::class)
+            ->callAction('deleteAll');
+
+        $this->assertDatabaseCount('visits', 0);
+        $this->assertDatabaseCount('page_views', 0);
+    }
+
+    public function test_manage_store_settings_normalizes_whatsapp_and_validates_with_data_prefix(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+
+        Livewire::test(ManageStoreSettings::class)
+            ->set('data.whatsapp_number', '+62 812-3456-7890')
+            ->set('data.store_email', '  baru@balibelihandycraft.id  ')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('6281234567890', Setting::getValue('whatsapp_number'));
+        $this->assertSame('baru@balibelihandycraft.id', Setting::getValue('store_email'));
+
+        Livewire::test(ManageStoreSettings::class)
+            ->set('data.whatsapp_number', '0812-3456-7899')
+            ->set('data.store_email', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('6281234567899', Setting::getValue('whatsapp_number'));
+        $this->assertSame('', Setting::getValue('store_email'));
+
+        Livewire::test(ManageStoreSettings::class)
+            ->set('data.whatsapp_number', '123')
+            ->set('data.store_email', 'bukan-email')
+            ->call('save')
+            ->assertHasErrors(['data.whatsapp_number', 'data.store_email']);
+    }
+
+    public function test_whatsapp_order_confirmation_modal_renders_centered_dialog_styles(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = Product::factory()->create(['name_id' => 'Tas Modal Uji']);
+
+        WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'estimated_total' => 300000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(WhatsappOrderConfirmationModal::class)
+            ->assertSet('isOpen', true)
+            ->assertSeeHtml('.bbh-wa-modal-backdrop')
+            ->assertSeeHtml('position: fixed;')
+            ->assertSee('Tas Modal Uji');
     }
 }

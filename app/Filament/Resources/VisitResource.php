@@ -4,6 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\VisitResource\Pages;
 use App\Models\Visit;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
@@ -39,7 +42,12 @@ class VisitResource extends Resource
 
     public static function canDelete(Model $record): bool
     {
-        return false;
+        return true;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return true;
     }
 
     public static function getEloquentQuery(): Builder
@@ -104,8 +112,14 @@ class VisitResource extends Resource
                         'tablet' => 'Tablet',
                     ]),
             ])
-            ->recordActions([])
-            ->toolbarActions([]);
+            ->recordActions([
+                DeleteAction::make()->label('Hapus'),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()->label('Hapus Terpilih'),
+                ]),
+            ]);
     }
 
     public static function getPages(): array

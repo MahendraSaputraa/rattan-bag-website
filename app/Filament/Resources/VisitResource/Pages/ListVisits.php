@@ -5,6 +5,7 @@ namespace App\Filament\Resources\VisitResource\Pages;
 use App\Filament\Resources\VisitResource;
 use App\Models\Visit;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -45,6 +46,22 @@ class ListVisits extends ListRecords
                     }, $filename, [
                         'Content-Type' => 'text/csv; charset=UTF-8',
                     ]);
+                }),
+            Action::make('deleteAll')
+                ->label('Hapus Semua Riwayat')
+                ->icon('heroicon-o-trash')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->modalHeading('Hapus Semua Riwayat Kunjungan?')
+                ->modalDescription('Seluruh data riwayat kunjungan dan tampilan halaman akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.')
+                ->modalSubmitActionLabel('Ya, Hapus Semua')
+                ->action(function (): void {
+                    Visit::query()->delete();
+
+                    Notification::make()
+                        ->success()
+                        ->title('Semua riwayat kunjungan berhasil dihapus')
+                        ->send();
                 }),
         ];
     }

@@ -1,0 +1,52 @@
+name: Deploy Laravel to VPS
+
+on:
+  push:
+    branches:
+      - main # ganti jika branch utama Anda adalah master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            set -e
+            cd /var/www/rattan-bag-website
+
+            # Masuk maintenance mode sementara (opsional, tidak gagalkan deploy jika belum ada artisan)
+            php artisan down || true
+
+            # Tarik kode terbaru dari branch main
+            git fetch origin main
+            git reset --hard origin/main
+
+            # Install dependency PHP (production)
+            composer install --no-dev --optimize-autoloader --no-interaction
+
+            # Build frontend assets
+            npm ci
+            npm run build
+
+            # Jalankan migrasi & refresh cache Laravel
+            php artisan migrate --force
+            php artisan optimize:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+
+            # Pastikan permission storage & cache tetap bisa ditulis oleh www-data
+            chmod -R 775 storage bootstrap/cache
+
+            # Reload PHP-FPM agar OPcache bersih
+            sudo systemctl reload php8.3-fpm
+
+            # Keluar dari maintenance mode
+            php artisan up

@@ -45,8 +45,6 @@ jobs:
             # Pastikan permission storage & cache tetap bisa ditulis oleh www-data
             #chmod -R 775 storage bootstrap/cache
 
-            # Reload PHP-FPM agar OPcache bersih
-            sudo systemctl reload php8.3-fpm
 
             # Keluar dari maintenance mode
             php artisan up

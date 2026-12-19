@@ -91,8 +91,8 @@ class RevisionDecember2026Test extends TestCase
 
         // Calculator records order with qty & discounted estimated_total
         Livewire::test(ResellerCalculator::class)
-            ->set('productId', $product->id)
-            ->set('quantity', '25')
+            ->set('items.0.product_id', $product->id)
+            ->set('items.0.quantity', '25')
             ->call('proceedToWhatsapp')
             ->assertDispatched('open-whatsapp-url');
 
@@ -381,7 +381,7 @@ class RevisionDecember2026Test extends TestCase
             ->assertSee('Setiap hari, 08.00 – 18.00 WITA')
             ->assertSee('https://maps.google.com/?q=-8.59,115.28');
 
-        $this->get('/id/tentang-kami')
+        $this->get('/id/wholesale')
             ->assertOk()
             ->assertSee('Boleh campur model');
 
@@ -502,5 +502,54 @@ class RevisionDecember2026Test extends TestCase
             ->assertSeeHtml('.bbh-wa-modal-backdrop')
             ->assertSeeHtml('position: fixed;')
             ->assertSee('Tas Modal Uji');
+    }
+
+    public function test_public_layout_and_copy_revisions_and_dedicated_wholesale_route(): void
+    {
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee(route('wholesale'), false)
+            ->assertSee('Tas rotan dan ata karya perajin keluarga.')
+            ->assertSee('Dibuat perlahan dari bahan alami untuk menemani hari Anda.')
+            ->assertSee('<span class="block">Harga khusus untuk pemesanan</span>', false)
+            ->assertSee('<span class="block">mulai 10 unit.</span>', false)
+            ->assertSee('<span class="block">toko pilihan yang menghargai kerajinan tangan asli Bali.</span>', false);
+
+        $this->get('/id/tentang-kami')
+            ->assertOk()
+            ->assertDontSeeLivewire(ResellerCalculator::class);
+
+        $this->get('/id/wholesale')
+            ->assertOk()
+            ->assertSeeLivewire(ResellerCalculator::class)
+            ->assertSee('Pemesanan 1 sampai 9 unit memakai harga normal. Mulai 10 unit ke atas memakai harga wholesale (diskon 20%).');
+
+        $this->get('/id/kontak')
+            ->assertOk()
+            ->assertDontSee('Biasanya kami membalas dalam beberapa jam pada jam operasional.')
+            ->assertSee('Untuk pemesanan mulai 10 unit, lihat Wholesale.');
+
+        $this->get('/id/produk')
+            ->assertOk()
+            ->assertSee('Tidak menemukan yang dicari? Tanyakan langsung lewat WhatsApp.');
+    }
+
+    public function test_admin_dashboard_renders_welcome_summary_period_then_trend_in_order(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+
+        $html = $this->get('/admin')->assertOk()->getContent();
+
+        $posWelcome = strpos($html, 'Selamat Datang');
+        $posSummary = strpos($html, 'Ringkasan Kunjungan');
+        $posPeriod = strpos($html, 'Periode Dasbor');
+        $posTrend = strpos($html, 'Tren Kunjungan');
+
+        $this->assertNotFalse($posWelcome);
+        $this->assertNotFalse($posSummary);
+        $this->assertNotFalse($posPeriod);
+        $this->assertNotFalse($posTrend);
+        $this->assertTrue($posWelcome < $posSummary && $posSummary < $posPeriod && $posPeriod < $posTrend);
     }
 }

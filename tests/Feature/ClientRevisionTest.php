@@ -49,7 +49,7 @@ class ClientRevisionTest extends TestCase
             ->assertSee('Wholesale')
             ->assertDontSee('Kemitraan Reseller');
 
-        $this->get('/id/tentang-kami')
+        $this->get('/id/wholesale')
             ->assertOk()
             ->assertSee('Wholesale')
             ->assertDontSee('Kemitraan Reseller');
@@ -59,7 +59,7 @@ class ClientRevisionTest extends TestCase
             ->assertSee('Wholesale')
             ->assertDontSee('Reseller Partnership');
 
-        $this->get('/en/tentang-kami')
+        $this->get('/en/wholesale')
             ->assertOk()
             ->assertSee('Wholesale')
             ->assertDontSee('Reseller Partnership');
@@ -196,7 +196,7 @@ class ClientRevisionTest extends TestCase
             ->assertSee('Tas Kode Uji (BBH-999)')
             ->assertSee('BBH-999');
 
-        $this->get('/id/tentang-kami')
+        $this->get('/id/wholesale')
             ->assertOk()
             ->assertSee('Tas Kode Uji')
             ->assertSee('(BBH-999)');

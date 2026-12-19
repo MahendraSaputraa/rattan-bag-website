@@ -10,7 +10,7 @@
     <section class="w-full bg-surface py-10 md:py-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                <div class="lg:col-span-6 flex flex-col items-start gap-4">
+                <div class="lg:col-span-7 flex flex-col items-start gap-4">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
                         {{ __('ui.contact.eyebrow') }}
                     </span>
@@ -24,11 +24,10 @@
                         <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-primary text-on-primary px-7 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
                             {{ __('ui.contact.cta') }}
                         </a>
-                        <p class="font-label text-xs text-primary">{{ __('ui.contact.reply_note') }}</p>
                     </div>
                 </div>
-                <div class="lg:col-span-6">
-                    <div class="aspect-[4/3] w-full overflow-hidden bg-surface-alt">
+                <div class="lg:col-span-5">
+                    <div class="aspect-[4/3] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 overflow-hidden bg-surface-alt">
                         <img src="{{ asset('images/brand/workshop-wide.png') }}" alt="{{ __('ui.contact.title') }}" class="w-full h-full object-cover">
                     </div>
                 </div>
@@ -82,10 +81,10 @@
 
     <section class="w-full bg-surface py-10 md:py-12">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col items-start gap-4">
-            <p class="font-headline text-2xl sm:text-3xl text-on-surface max-w-2xl">
+            <p class="font-headline text-2xl sm:text-3xl text-on-surface">
                 {{ __('ui.contact.reseller_prompt', ['min_qty' => $resellerMinQty]) }}
             </p>
-            <a href="{{ route('about') }}#kemitraan-wholesale" class="font-label text-sm font-medium text-primary border-b border-accent pb-1 hover:border-primary transition-colors">
+            <a href="{{ route('wholesale') }}" class="font-label text-sm font-medium text-primary border-b border-accent pb-1 hover:border-primary transition-colors">
                 {{ __('ui.contact.reseller_link') }}
             </a>
         </div>

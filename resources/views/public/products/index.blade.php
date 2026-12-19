@@ -83,7 +83,7 @@
 
     <section class="w-full bg-surface-alt py-10 md:py-12">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col items-start gap-4">
-            <p class="font-headline text-2xl sm:text-3xl text-on-surface max-w-2xl">
+            <p class="font-headline text-2xl sm:text-3xl text-on-surface">
                 {{ __('ui.catalog.closing_title') }}
             </p>
             <a href="{{ \App\Support\PublicHelper::whatsappUrl(__('ui.catalog.wa_general_message')) }}" target="_blank" rel="noopener noreferrer" class="font-label text-sm font-medium text-primary border-b border-accent pb-1 hover:border-primary transition-colors">

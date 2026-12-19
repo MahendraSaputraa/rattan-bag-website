@@ -11,6 +11,18 @@ class PageController extends Controller
 {
     public function about(): View
     {
+        $testimonials = Testimonial::query()
+            ->active()
+            ->orderBy('sort_order')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('public.pages.about', compact('testimonials'));
+    }
+
+    public function wholesale(): View
+    {
         $locale = app()->getLocale();
         $resellerMinQty = (int) Setting::getValue('reseller_min_qty', 10);
         $resellerDiscount = (float) Setting::getValue('reseller_discount_percent', 20);
@@ -28,20 +40,12 @@ class PageController extends Controller
             $wholesaleLeadTime = $locale === 'en' ? '14 to 21 working days' : '14 hingga 21 hari kerja';
         }
 
-        $testimonials = Testimonial::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->latest()
-            ->take(6)
-            ->get();
-
-        return view('public.pages.about', compact(
+        return view('public.pages.wholesale', compact(
             'resellerMinQty',
             'resellerDiscount',
             'wholesaleAllowMix',
             'wholesaleMixNote',
-            'wholesaleLeadTime',
-            'testimonials'
+            'wholesaleLeadTime'
         ));
     }
 

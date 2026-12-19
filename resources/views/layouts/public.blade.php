@@ -39,6 +39,9 @@
                 <a href="{{ route('products.index') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('products.*') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
                     {{ __('ui.nav.products') }}
                 </a>
+                <a href="{{ route('wholesale') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('wholesale') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
+                    {{ __('ui.nav.reseller') }}
+                </a>
                 <a href="{{ route('contact') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('contact') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
                     {{ __('ui.nav.contact') }}
                 </a>
@@ -66,6 +69,7 @@
                 <a href="{{ route('home') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('home') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.home') }}</a>
                 <a href="{{ route('about') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('about') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.about') }}</a>
                 <a href="{{ route('products.index') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('products.*') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.products') }}</a>
+                <a href="{{ route('wholesale') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('wholesale') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.reseller') }}</a>
                 <a href="{{ route('contact') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('contact') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.contact') }}</a>
                 <a href="{{ $contactWaUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center justify-center bg-primary text-on-primary px-4 py-2.5 rounded-sm font-label text-sm font-medium">
                     {{ __('ui.nav.contact_us') }}
@@ -91,6 +95,7 @@
                         <a href="{{ route('home') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.home') }}</a>
                         <a href="{{ route('about') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.about') }}</a>
                         <a href="{{ route('products.index') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.products') }}</a>
+                        <a href="{{ route('wholesale') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.reseller') }}</a>
                         <a href="{{ route('contact') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.contact') }}</a>
                         <a href="{{ route('privacy') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.privacy') }}</a>
                     </div>

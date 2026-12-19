@@ -2,9 +2,15 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Widgets\DailyVisitsChart;
+use App\Filament\Widgets\DashboardAccountWidget;
+use App\Filament\Widgets\MostPurchasedProductsWidget;
+use App\Filament\Widgets\MostViewedProductsWidget;
+use App\Filament\Widgets\VisitStatsOverview;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Carbon;
@@ -20,6 +26,27 @@ class Dashboard extends BaseDashboard
     public const PERIOD_1_YEAR = '1_year';
 
     public const PERIOD_3_YEARS = '3_years';
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Grid::make($this->getColumns())
+                    ->key('top-widgets-grid')
+                    ->schema(fn (): array => $this->getWidgetsSchemaComponents([
+                        DashboardAccountWidget::class,
+                        VisitStatsOverview::class,
+                    ])),
+                $this->getFiltersFormContentComponent(),
+                Grid::make($this->getColumns())
+                    ->key('bottom-widgets-grid')
+                    ->schema(fn (): array => $this->getWidgetsSchemaComponents([
+                        DailyVisitsChart::class,
+                        MostViewedProductsWidget::class,
+                        MostPurchasedProductsWidget::class,
+                    ])),
+            ]);
+    }
 
     public function filtersForm(Schema $schema): Schema
     {

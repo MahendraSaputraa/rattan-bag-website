@@ -6,8 +6,8 @@
     {{-- Hero Section (Compact & Balanced per client feedback) --}}
     <section class="w-full bg-surface border-b border-accent/40">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-8 md:py-12">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[420px] lg:min-h-[480px]">
-                <div class="lg:col-span-6 flex flex-col items-start gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[380px] lg:min-h-[420px]">
+                <div class="lg:col-span-7 flex flex-col items-start gap-4">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
                         {{ __('ui.home.eyebrow') }}
                     </span>
@@ -15,25 +15,28 @@
                         <span class="block">{{ __('ui.home.hero_title_line1') }}</span>
                         <span class="block">{{ __('ui.home.hero_title_line2') }}</span>
                     </h1>
-                    <p class="font-body text-base sm:text-lg text-on-surface/90 max-w-xl leading-relaxed">
-                        {{ __('ui.home.hero_subtitle') }}
-                    </p>
+                    <div class="font-body text-base sm:text-lg text-on-surface/90 max-w-xl leading-relaxed space-y-2">
+                        <p>{{ __('ui.home.hero_subtitle_p1') }}</p>
+                        <p>{{ __('ui.home.hero_subtitle_p2') }}</p>
+                    </div>
                     <div class="pt-2 flex flex-wrap items-center gap-5">
                         <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
                             {{ __('ui.home.cta_products') }}
                         </a>
-                        <a href="{{ route('about') }}#kemitraan-wholesale" class="inline-block font-label text-sm font-medium text-primary border-b border-accent pb-0.5 hover:border-primary transition-colors">
+                        <a href="{{ route('wholesale') }}" class="inline-block font-label text-sm font-medium text-primary border-b border-accent pb-0.5 hover:border-primary transition-colors">
                             {{ __('ui.home.cta_reseller') }}
                         </a>
                     </div>
                 </div>
 
-                <div class="lg:col-span-6 relative">
-                    <div class="aspect-[4/3] lg:aspect-[5/4] w-full overflow-hidden bg-surface-alt">
-                        <img src="{{ asset('images/brand/hero-rattan.png') }}" alt="{{ __('ui.home.hero_title') }}" class="w-full h-full object-cover">
-                    </div>
-                    <div class="hidden sm:block absolute -left-6 -bottom-5 w-36 aspect-square overflow-hidden bg-surface-alt border-4 border-surface">
-                        <img src="{{ asset('images/brand/weave-closeup.jpg') }}" alt="Detail anyaman batang ata" class="w-full h-full object-cover">
+                <div class="lg:col-span-5 relative">
+                    <div class="relative max-w-md mx-auto lg:ml-auto lg:mr-0">
+                        <div class="aspect-[4/3] w-full overflow-hidden bg-surface-alt">
+                            <img src="{{ asset('images/brand/hero-rattan.png') }}" alt="{{ __('ui.home.hero_title') }}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="hidden sm:block absolute -left-4 -bottom-4 w-24 sm:w-28 aspect-square overflow-hidden bg-surface-alt border-4 border-surface">
+                            <img src="{{ asset('images/brand/weave-closeup.jpg') }}" alt="Detail anyaman batang ata" class="w-full h-full object-cover">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -64,12 +67,12 @@
     <section class="w-full bg-surface-alt py-10 md:py-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10">
-                <div class="lg:col-span-5">
-                    <div class="aspect-[4/3] w-full overflow-hidden bg-surface">
+                <div class="lg:col-span-4">
+                    <div class="aspect-[4/3] w-full max-w-sm mx-auto lg:mx-0 overflow-hidden bg-surface">
                         <img src="{{ asset('images/brand/artisan-hands.png') }}" alt="{{ __('ui.home.story_title') }}" loading="lazy" class="w-full h-full object-cover">
                     </div>
                 </div>
-                <div class="lg:col-span-7 flex flex-col items-start gap-4">
+                <div class="lg:col-span-8 flex flex-col items-start gap-4">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
                         {{ __('ui.home.story_eyebrow') }}
                     </span>
@@ -120,12 +123,14 @@
                         {{ __('ui.home.reseller_eyebrow') }}
                     </span>
                     <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl text-on-surface leading-tight">
-                        {{ __('ui.home.reseller_title', ['min_qty' => $resellerMinQty]) }}
+                        <span class="block">{{ __('ui.home.reseller_title_line1') }}</span>
+                        <span class="block">{{ __('ui.home.reseller_title_line2', ['min_qty' => $resellerMinQty]) }}</span>
                     </h2>
                     <p class="font-body text-base text-on-surface/90 max-w-xl leading-relaxed">
-                        {{ __('ui.home.reseller_body') }}
+                        <span class="block">{{ __('ui.home.reseller_body_line1') }}</span>
+                        <span class="block">{{ __('ui.home.reseller_body_line2') }}</span>
                     </p>
-                    <a href="{{ route('about') }}#kemitraan-wholesale" class="inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
+                    <a href="{{ route('wholesale') }}" class="inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90">
                         {{ __('ui.home.reseller_cta') }}
                     </a>
                 </div>

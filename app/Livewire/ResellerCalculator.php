@@ -15,9 +15,10 @@ use Livewire\Component;
 
 class ResellerCalculator extends Component
 {
-    public ?int $productId = null;
-
-    public string $quantity = '25';
+    /**
+     * @var array<int, array{product_id: int|string|null, quantity: string}>
+     */
+    public array $items = [];
 
     public string $locale = 'id';
 
@@ -32,7 +33,12 @@ class ResellerCalculator extends Component
         $firstProduct = Product::query()->active()->orderBy('name_id')->first();
 
         if ($firstProduct) {
-            $this->productId = $firstProduct->id;
+            $this->items = [
+                [
+                    'product_id' => $firstProduct->id,
+                    'quantity' => '10',
+                ],
+            ];
             $this->calculateEstimate();
         }
     }
@@ -46,26 +52,71 @@ class ResellerCalculator extends Component
     {
         app()->setLocale($this->locale);
 
-        if (in_array($property, ['productId', 'quantity'], true)) {
+        if (str_starts_with($property, 'items.')) {
             $this->calculateEstimate();
         }
+    }
+
+    public function addItem(): void
+    {
+        app()->setLocale($this->locale);
+
+        $selectedIds = $this->selectedProductIds;
+        $nextProduct = $this->products->first(
+            fn (Product $product): bool => ! in_array($product->id, $selectedIds, true)
+        );
+
+        if (! $nextProduct) {
+            return;
+        }
+
+        $this->items[] = [
+            'product_id' => $nextProduct->id,
+            'quantity' => '1',
+        ];
+
+        $this->resetValidation();
+        $this->calculateEstimate();
+    }
+
+    public function removeItem(int $index): void
+    {
+        app()->setLocale($this->locale);
+
+        if (count($this->items) <= 1 || ! array_key_exists($index, $this->items)) {
+            return;
+        }
+
+        unset($this->items[$index]);
+        $this->items = array_values($this->items);
+
+        $this->resetValidation();
+        $this->calculateEstimate();
     }
 
     public function calculateEstimate(): void
     {
         app()->setLocale($this->locale);
 
+        if (empty($this->items)) {
+            $this->estimate = null;
+
+            return;
+        }
+
         try {
             $validated = $this->validate(
                 [
-                    'productId' => ['required', 'integer', 'exists:products,id'],
-                    'quantity' => ['required', 'regex:/^[1-9][0-9]*$/', 'integer', 'min:1', 'max:100000'],
+                    'items' => ['required', 'array', 'min:1'],
+                    'items.*.product_id' => ['required', 'integer', 'exists:products,id', 'distinct'],
+                    'items.*.quantity' => ['required', 'regex:/^[1-9][0-9]*$/', 'integer', 'min:1', 'max:100000'],
                 ],
                 [
-                    'quantity.required' => __('ui.reseller.validation_qty_min'),
-                    'quantity.regex' => __('ui.reseller.validation_qty_integer'),
-                    'quantity.integer' => __('ui.reseller.validation_qty_integer'),
-                    'quantity.min' => __('ui.reseller.validation_qty_min'),
+                    'items.*.product_id.distinct' => __('ui.reseller.validation_product_distinct'),
+                    'items.*.quantity.required' => __('ui.reseller.validation_qty_min'),
+                    'items.*.quantity.regex' => __('ui.reseller.validation_qty_integer'),
+                    'items.*.quantity.integer' => __('ui.reseller.validation_qty_integer'),
+                    'items.*.quantity.min' => __('ui.reseller.validation_qty_min'),
                 ]
             );
         } catch (ValidationException $e) {
@@ -73,17 +124,37 @@ class ResellerCalculator extends Component
             throw $e;
         }
 
-        $product = Product::query()->active()->find($validated['productId']);
+        $productIds = collect($validated['items'])
+            ->pluck('product_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
 
-        if (! $product) {
-            $this->estimate = null;
+        $productsById = Product::query()
+            ->active()
+            ->whereIn('id', $productIds)
+            ->get()
+            ->keyBy('id');
 
-            return;
+        $payload = [];
+        foreach ($validated['items'] as $row) {
+            $product = $productsById->get((int) $row['product_id']);
+            if (! $product) {
+                $this->estimate = null;
+
+                return;
+            }
+
+            $payload[] = [
+                'product_id' => $product->id,
+                'product_name' => $product->translated('name', $this->locale),
+                'product_code' => $product->code,
+                'unit_price' => $product->price,
+                'quantity' => (int) $row['quantity'],
+            ];
         }
 
         $calculator = app(ResellerPriceCalculator::class);
-        $this->estimate = $calculator->calculate($product->price, (int) $validated['quantity']);
-        $this->estimate['product_name'] = $product->translated('name', $this->locale);
+        $this->estimate = $calculator->calculateMultiple($payload);
     }
 
     public function getProductsProperty(): Collection
@@ -91,16 +162,54 @@ class ResellerCalculator extends Component
         return Product::query()->active()->orderBy('name_id')->get();
     }
 
+    /**
+     * @return array<int, int>
+     */
+    public function getSelectedProductIdsProperty(): array
+    {
+        return collect($this->items)
+            ->pluck('product_id')
+            ->filter(fn ($id): bool => is_numeric($id))
+            ->map(fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    public function getCanAddMoreProductsProperty(): bool
+    {
+        return count($this->selectedProductIds) < $this->products->count();
+    }
+
     public function getWhatsappUrlProperty(): string
     {
-        if (! $this->estimate) {
+        if (! $this->estimate || empty($this->estimate['items'])) {
             return PublicHelper::whatsappUrl(__('ui.catalog.wa_general_message'));
         }
 
         $totalFormatted = 'Rp '.number_format($this->estimate['total_estimate'], 0, ',', '.');
-        $message = __('ui.reseller.wa_reseller_message', [
-            'product' => $this->estimate['product_name'],
-            'qty' => $this->estimate['quantity'],
+        $estimateItems = $this->estimate['items'];
+
+        if (count($estimateItems) === 1) {
+            $single = $estimateItems[0];
+            $message = __('ui.reseller.wa_reseller_message', [
+                'product' => $single['product_name'],
+                'qty' => $single['quantity'],
+                'total' => $totalFormatted,
+            ], $this->locale);
+
+            return PublicHelper::whatsappUrl($message);
+        }
+
+        $unitLabel = __('ui.reseller.units_suffix', [], $this->locale);
+        $lines = collect($estimateItems)->map(function (array $item) use ($unitLabel): string {
+            $codeSuffix = filled($item['product_code']) ? " ({$item['product_code']})" : '';
+
+            return "- {$item['product_name']}{$codeSuffix}: {$item['quantity']} {$unitLabel}";
+        })->implode("\n");
+
+        $message = __('ui.reseller.wa_reseller_multi_message', [
+            'items' => $lines,
+            'total_qty' => $this->estimate['total_quantity'],
             'total' => $totalFormatted,
         ], $this->locale);
 
@@ -111,25 +220,29 @@ class ResellerCalculator extends Component
     {
         $this->calculateEstimate();
 
-        if (! $this->estimate) {
+        if (! $this->estimate || empty($this->estimate['items'])) {
             return;
         }
 
-        $product = Product::query()->active()->find($this->productId);
+        $productIds = collect($this->estimate['items'])->pluck('product_id')->all();
+        $productsById = Product::query()->active()->whereIn('id', $productIds)->get()->keyBy('id');
 
-        if (! $product) {
-            return;
+        foreach ($this->estimate['items'] as $item) {
+            $product = $productsById->get((int) $item['product_id']);
+            if (! $product) {
+                continue;
+            }
+
+            $recorder->record(
+                $request,
+                $product,
+                (int) $item['quantity'],
+                (int) $item['estimated_total'],
+                $this->locale,
+                WhatsappOrder::SOURCE_CALCULATOR,
+                checkBot: false
+            );
         }
-
-        $recorder->record(
-            $request,
-            $product,
-            (int) $this->estimate['quantity'],
-            (int) $this->estimate['total_estimate'],
-            $this->locale,
-            WhatsappOrder::SOURCE_CALCULATOR,
-            checkBot: false
-        );
 
         $this->dispatch('open-whatsapp-url', url: $this->whatsappUrl);
     }
@@ -140,6 +253,8 @@ class ResellerCalculator extends Component
 
         return view('livewire.reseller-calculator', [
             'products' => $this->products,
+            'selectedProductIds' => $this->selectedProductIds,
+            'canAddMoreProducts' => $this->canAddMoreProducts,
             'whatsappUrl' => $this->whatsappUrl,
         ]);
     }

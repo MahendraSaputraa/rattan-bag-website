@@ -10,6 +10,8 @@ class VisitStatsOverview extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
+    protected static bool $isLazy = false;
+
     protected ?string $heading = 'Ringkasan Kunjungan';
 
     protected ?string $description = 'Durasi merupakan perkiraan ketertarikan pengunjung (bukan bukti transaksi).';

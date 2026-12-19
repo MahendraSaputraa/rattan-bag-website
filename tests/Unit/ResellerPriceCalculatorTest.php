@@ -12,28 +12,52 @@ class ResellerPriceCalculatorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_boundary_quantities_19_20_and_21_calculate_correctly(): void
+    public function test_boundary_quantities_9_10_and_20_calculate_correctly(): void
     {
-        Setting::setValue('reseller_min_qty', '20');
-        Setting::setValue('reseller_discount_percent', '15');
+        Setting::setValue('reseller_min_qty', '10');
+        Setting::setValue('reseller_discount_percent', '20');
 
         $calculator = new ResellerPriceCalculator;
 
-        $q19 = $calculator->calculate(100000, 19);
-        $this->assertFalse($q19['is_reseller_tier']);
-        $this->assertSame(1900000, $q19['total_estimate']);
-        $this->assertSame(0, $q19['discount_amount']);
+        $q9 = $calculator->calculate(100000, 9);
+        $this->assertFalse($q9['is_reseller_tier']);
+        $this->assertSame(900000, $q9['total_estimate']);
+        $this->assertSame(0, $q9['discount_amount']);
 
-        $q20 = $calculator->calculate(100000, 20);
-        $this->assertFalse($q20['is_reseller_tier']);
-        $this->assertSame(2000000, $q20['total_estimate']);
-        $this->assertSame(0, $q20['discount_amount']);
+        $q10 = $calculator->calculate(100000, 10);
+        $this->assertTrue($q10['is_reseller_tier']);
+        $this->assertSame(1000000, $q10['normal_subtotal']);
+        $this->assertSame(200000, $q10['discount_amount']);
+        $this->assertSame(800000, $q10['total_estimate']);
+    }
 
-        $q21 = $calculator->calculate(100000, 21);
-        $this->assertTrue($q21['is_reseller_tier']);
-        $this->assertSame(2100000, $q21['normal_subtotal']);
-        $this->assertSame(315000, $q21['discount_amount']);
-        $this->assertSame(1785000, $q21['total_estimate']);
+    public function test_calculate_multiple_supports_mixed_models_and_combined_threshold(): void
+    {
+        Setting::setValue('reseller_min_qty', '10');
+        Setting::setValue('reseller_discount_percent', '20');
+
+        $calculator = new ResellerPriceCalculator;
+
+        $below = $calculator->calculateMultiple([
+            ['product_id' => 1, 'product_name' => 'Model A', 'unit_price' => 100000, 'quantity' => 5],
+            ['product_id' => 2, 'product_name' => 'Model B', 'unit_price' => 200000, 'quantity' => 4],
+        ]);
+        $this->assertFalse($below['is_reseller_tier']);
+        $this->assertSame(9, $below['total_quantity']);
+        $this->assertSame(1, $below['remaining_for_wholesale']);
+        $this->assertSame(1300000, $below['total_estimate']);
+        $this->assertSame(0, $below['discount_amount']);
+
+        $atThreshold = $calculator->calculateMultiple([
+            ['product_id' => 1, 'product_name' => 'Model A', 'unit_price' => 100000, 'quantity' => 6],
+            ['product_id' => 2, 'product_name' => 'Model B', 'unit_price' => 200000, 'quantity' => 4],
+        ]);
+        $this->assertTrue($atThreshold['is_reseller_tier']);
+        $this->assertSame(10, $atThreshold['total_quantity']);
+        $this->assertSame(0, $atThreshold['remaining_for_wholesale']);
+        $this->assertSame(1400000, $atThreshold['normal_subtotal']);
+        $this->assertSame(280000, $atThreshold['discount_amount']);
+        $this->assertSame(1120000, $atThreshold['total_estimate']);
     }
 
     public function test_calculator_reads_updated_settings_dynamically(): void

@@ -29,6 +29,7 @@ Route::prefix('{locale}')
         Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
         Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
         Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+        Route::get('/wholesale', [PageController::class, 'wholesale'])->name('wholesale');
         Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
         Route::get('/kebijakan-privasi', [PageController::class, 'privacy'])->name('privacy');
     });

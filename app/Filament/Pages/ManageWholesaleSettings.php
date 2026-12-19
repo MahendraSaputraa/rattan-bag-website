@@ -54,12 +54,12 @@ class ManageWholesaleSettings extends Page
                         ->description('Atur batas jumlah pesanan dan persentase diskon wholesale tanpa mengubah kode.')
                         ->schema([
                             TextInput::make('reseller_min_qty')
-                                ->label('Batas Harga Normal (unit)')
+                                ->label('Minimal Unit Wholesale (unit)')
                                 ->numeric()
                                 ->integer()
                                 ->minValue(1)
                                 ->required()
-                                ->helperText('Pesanan di atas angka ini memakai harga wholesale. Contoh: isi 10, maka mulai 11 unit mendapat diskon.'),
+                                ->helperText('Pesanan mulai dari angka ini memakai harga wholesale. Contoh: isi 10, maka 1–9 unit harga normal dan mulai 10 unit mendapat diskon.'),
                             TextInput::make('reseller_discount_percent')
                                 ->label('Persentase Diskon Wholesale (%)')
                                 ->numeric()
@@ -67,7 +67,7 @@ class ManageWholesaleSettings extends Page
                                 ->maxValue(99)
                                 ->suffix('%')
                                 ->required()
-                                ->helperText('Potongan harga untuk pesanan di atas batas, 0 sampai 99%.'),
+                                ->helperText('Potongan harga untuk pesanan mulai dari batas minimal, 0 sampai 99%.'),
                         ])
                         ->columns(2),
 

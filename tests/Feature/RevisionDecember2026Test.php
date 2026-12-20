@@ -552,4 +552,90 @@ class RevisionDecember2026Test extends TestCase
         $this->assertNotFalse($posTrend);
         $this->assertTrue($posWelcome < $posSummary && $posSummary < $posPeriod && $posPeriod < $posTrend);
     }
+
+    public function test_admin_can_delete_only_cancelled_whatsapp_orders_individually_in_bulk_and_all(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = Product::factory()->create(['name_id' => 'Tas Uji Hapus']);
+
+        $pending = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'estimated_total' => 150000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_PENDING,
+        ]);
+
+        $confirmed = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'estimated_total' => 300000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_CONFIRMED,
+            'confirmed_at' => now(),
+        ]);
+
+        $cancelled1 = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'estimated_total' => 150000,
+            'locale' => 'id',
+            'source' => WhatsappOrder::SOURCE_DETAIL,
+            'status' => WhatsappOrder::STATUS_CANCELLED,
+            'confirmed_at' => now(),
+        ]);
+
+        $cancelled2 = WhatsappOrder::query()->create([
+            'product_id' => $product->id,
+            'quantity' => 3,
+            'estimated_total' => 450000,
+            'locale' => 'en',
+            'source' => WhatsappOrder::SOURCE_CALCULATOR,
+            'status' => WhatsappOrder::STATUS_CANCELLED,
+            'confirmed_at' => now(),
+        ]);
+
+        $this->assertFalse(WhatsappOrderResource::canDelete($pending));
+        $this->assertFalse(WhatsappOrderResource::canDelete($confirmed));
+        $this->assertTrue(WhatsappOrderResource::canDelete($cancelled1));
+
+        $this->actingAs($admin);
+
+        Livewire::test(ListWhatsappOrders::class)
+            ->assertTableActionVisible('delete', $cancelled1)
+            ->assertTableActionHidden('delete', $pending)
+            ->assertTableActionHidden('delete', $confirmed)
+            ->callTableAction('delete', $cancelled1)
+            ->assertHasNoTableActionErrors();
+
+        $this->assertDatabaseMissing('whatsapp_orders', ['id' => $cancelled1->id]);
+        $this->assertDatabaseHas('whatsapp_orders', ['id' => $cancelled2->id]);
+        $this->assertDatabaseHas('whatsapp_orders', ['id' => $pending->id]);
+        $this->assertDatabaseHas('whatsapp_orders', ['id' => $confirmed->id]);
+
+        Livewire::test(ListWhatsappOrders::class)
+            ->callAction('deleteAllCancelled')
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseMissing('whatsapp_orders', ['id' => $cancelled2->id]);
+        $this->assertDatabaseHas('whatsapp_orders', ['id' => $pending->id]);
+        $this->assertDatabaseHas('whatsapp_orders', ['id' => $confirmed->id]);
+    }
+
+    public function test_migration_updates_legacy_reseller_min_qty_9_to_10(): void
+    {
+        Setting::setValue('reseller_min_qty', '9');
+        $this->assertSame('9', Setting::getValue('reseller_min_qty'));
+
+        $migration = require database_path('migrations/2026_12_20_000001_update_reseller_min_qty_to_10.php');
+        $migration->up();
+
+        $this->assertSame('10', Setting::getValue('reseller_min_qty'));
+
+        $this->get('/id/wholesale')
+            ->assertOk()
+            ->assertSee('Pemesanan 1 sampai 9 unit memakai harga normal. Mulai 10 unit ke atas memakai harga wholesale (diskon 20%).');
+    }
 }

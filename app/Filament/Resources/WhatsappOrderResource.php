@@ -5,11 +5,15 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\WhatsappOrderResource\Pages;
 use App\Models\WhatsappOrder;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class WhatsappOrderResource extends Resource
@@ -38,7 +42,12 @@ class WhatsappOrderResource extends Resource
 
     public static function canDelete(Model $record): bool
     {
-        return false;
+        return $record instanceof WhatsappOrder && $record->status === WhatsappOrder::STATUS_CANCELLED;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return true;
     }
 
     public static function getNavigationBadge(): ?string
@@ -172,8 +181,38 @@ class WhatsappOrderResource extends Resource
                             ->body('Stok produk tidak berubah.')
                             ->send();
                     }),
+                DeleteAction::make()
+                    ->label('Hapus')
+                    ->visible(fn (WhatsappOrder $record): bool => $record->status === WhatsappOrder::STATUS_CANCELLED),
             ])
-            ->toolbarActions([]);
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('deleteCancelledSelected')
+                        ->label('Hapus Pesanan Batal Terpilih')
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading('Hapus Pesanan Batal Terpilih?')
+                        ->modalDescription('Hanya pesanan berstatus Batal yang akan dihapus permanen. Pesanan Menunggu atau Jadi Beli tidak akan terhapus.')
+                        ->modalSubmitActionLabel('Ya, Hapus')
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (Collection $records): void {
+                            $deleted = 0;
+
+                            foreach ($records as $record) {
+                                if ($record instanceof WhatsappOrder && $record->status === WhatsappOrder::STATUS_CANCELLED) {
+                                    $record->delete();
+                                    $deleted++;
+                                }
+                            }
+
+                            Notification::make()
+                                ->success()
+                                ->title($deleted > 0 ? "{$deleted} pesanan batal berhasil dihapus" : 'Tidak ada pesanan batal yang dipilih')
+                                ->send();
+                        }),
+                ]),
+            ]);
     }
 
     public static function getPages(): array

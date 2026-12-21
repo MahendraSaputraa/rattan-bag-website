@@ -55,22 +55,27 @@
 
                 {{-- Sticky Product Info --}}
                 <div class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-start gap-4">
-                    @if ($product->category)
-                        <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
-                            {{ $product->category->translated('name') }}
-                        </span>
+                    @if ($product->category || filled($product->code))
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            @if ($product->category)
+                                <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
+                                    {{ $product->category->translated('name') }}
+                                </span>
+                            @endif
+                            @if ($product->category && filled($product->code))
+                                <span class="font-label text-xs text-accent" aria-hidden="true">·</span>
+                            @endif
+                            @if (filled($product->code))
+                                <span class="font-label text-xs uppercase tracking-wide text-primary/80">
+                                    {{ $product->code }}
+                                </span>
+                            @endif
+                        </div>
                     @endif
 
-                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight">
-                            {{ $product->translated('name') }}
-                        </h1>
-                        @if (filled($product->code))
-                            <span class="font-label text-sm sm:text-base text-primary tracking-wide">
-                                {{ $product->code }}
-                            </span>
-                        @endif
-                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight">
+                        {{ $product->translated('name') }}
+                    </h1>
 
                     <div class="flex flex-col gap-1">
                         <div class="flex items-baseline gap-3 flex-wrap">

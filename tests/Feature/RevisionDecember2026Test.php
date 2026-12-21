@@ -638,4 +638,81 @@ class RevisionDecember2026Test extends TestCase
             ->assertOk()
             ->assertSee('Pemesanan 1 sampai 9 unit memakai harga normal. Mulai 10 unit ke atas memakai harga wholesale (diskon 20%).');
     }
+
+    public function test_store_settings_includes_order_retention_days_with_default_730_and_migration(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+
+        Livewire::test(ManageStoreSettings::class)
+            ->assertSet('data.order_retention_days', 730)
+            ->assertSee('Masa Simpan Data Pesanan (hari)')
+            ->assertSee('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 730 hari (2 tahun).')
+            ->set('data.order_retention_days', 365)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('365', Setting::getValue('order_retention_days'));
+
+        Livewire::test(ManageStoreSettings::class)
+            ->set('data.order_retention_days', 10)
+            ->call('save')
+            ->assertHasErrors(['data.order_retention_days']);
+
+        Livewire::test(ManageStoreSettings::class)
+            ->set('data.order_retention_days', 4000)
+            ->call('save')
+            ->assertHasErrors(['data.order_retention_days']);
+
+        // Migration inserts 730 when absent and preserves existing value
+        \Illuminate\Support\Facades\DB::table('settings')->where('key', 'order_retention_days')->delete();
+        \Illuminate\Support\Facades\Cache::forget('setting.order_retention_days');
+
+        $migration = require database_path('migrations/2026_12_21_000001_add_order_retention_days_setting.php');
+        $migration->up();
+
+        $this->assertSame('730', Setting::getValue('order_retention_days'));
+
+        Setting::setValue('order_retention_days', '500');
+        $migration->up();
+
+        $this->assertSame('500', Setting::getValue('order_retention_days'));
+    }
+
+    public function test_product_code_is_displayed_beside_category_on_catalog_card_and_detail_header(): void
+    {
+        $category = Category::factory()->create([
+            'name_id' => 'Tas Bulat Uji',
+            'slug' => 'tas-bulat-uji',
+        ]);
+
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'code' => 'BBH-777',
+            'slug' => 'tas-ata-letak-kode',
+            'name_id' => 'Tas Ata Letak Kode',
+            'is_active' => true,
+        ]);
+
+        $catalogHtml = $this->get('/id/produk')->assertOk()->getContent();
+        $catPos = strpos($catalogHtml, 'Tas Bulat Uji');
+        $codePos = strpos($catalogHtml, 'BBH-777');
+        $titlePos = strpos($catalogHtml, '<h3');
+        $this->assertNotFalse($catPos);
+        $this->assertNotFalse($codePos);
+        $this->assertNotFalse($titlePos);
+        $this->assertTrue($catPos < $codePos && $codePos < $titlePos);
+
+        $detailHtml = $this->get('/id/produk/'.$product->slug)->assertOk()->getContent();
+        $navEndPos = strpos($detailHtml, '</nav>');
+        $h1Pos = strpos($detailHtml, '<h1');
+        $this->assertNotFalse($navEndPos);
+        $this->assertNotFalse($h1Pos);
+
+        $detailCatPos = strpos($detailHtml, 'Tas Bulat Uji', $navEndPos);
+        $this->assertNotFalse($detailCatPos);
+        $detailCodeAfterCatPos = strpos($detailHtml, 'BBH-777', $detailCatPos);
+        $this->assertNotFalse($detailCodeAfterCatPos);
+        $this->assertTrue($detailCodeAfterCatPos < $h1Pos);
+    }
 }

@@ -44,6 +44,7 @@ class ManageStoreSettings extends Page
             'store_maps_embed_url' => (string) Setting::getValue('store_maps_embed_url', ''),
             'visit_retention_days' => (int) Setting::getValue('visit_retention_days', 1095),
             'visit_timeout_minutes' => (int) Setting::getValue('visit_timeout_minutes', 30),
+            'order_retention_days' => (int) Setting::getValue('order_retention_days', 730),
         ];
     }
 
@@ -113,6 +114,14 @@ class ManageStoreSettings extends Page
                                 ->maxValue(180)
                                 ->required()
                                 ->helperText('Jika pengunjung diam lebih lama dari angka ini lalu kembali, dihitung sebagai kunjungan baru. Bawaan 30 menit.'),
+                            TextInput::make('order_retention_days')
+                                ->label('Masa Simpan Data Pesanan (hari)')
+                                ->numeric()
+                                ->integer()
+                                ->minValue(30)
+                                ->maxValue(3650)
+                                ->required()
+                                ->helperText('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 730 hari (2 tahun).'),
                         ])
                         ->columns(2),
                 ])
@@ -154,6 +163,7 @@ class ManageStoreSettings extends Page
             'store_maps_embed_url' => $trimNullable($raw['store_maps_embed_url'] ?? null),
             'visit_retention_days' => $raw['visit_retention_days'] ?? null,
             'visit_timeout_minutes' => $raw['visit_timeout_minutes'] ?? null,
+            'order_retention_days' => $raw['order_retention_days'] ?? null,
         ];
 
         $this->data = array_merge($raw, $normalized);
@@ -171,6 +181,7 @@ class ManageStoreSettings extends Page
                 'data.store_maps_embed_url' => ['nullable', 'url', 'max:800', 'starts_with:https://www.google.com/maps/embed'],
                 'data.visit_retention_days' => ['required', 'integer', 'min:30', 'max:3650'],
                 'data.visit_timeout_minutes' => ['required', 'integer', 'min:5', 'max:180'],
+                'data.order_retention_days' => ['required', 'integer', 'min:30', 'max:3650'],
             ],
             [
                 'data.whatsapp_number.required' => 'Nomor WhatsApp Pemilik wajib diisi.',

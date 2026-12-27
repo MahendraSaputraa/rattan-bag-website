@@ -65,7 +65,7 @@ class Product extends Model
 
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class)->orderBy('sort_order');
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function primaryImage(): HasOne
@@ -117,7 +117,6 @@ class Product extends Model
         return $query
             ->orderByRaw('CASE WHEN favorite_order IS NULL THEN 1 ELSE 0 END ASC')
             ->orderBy('favorite_order')
-            ->latest()
             ->orderByDesc('id');
     }
 

@@ -176,13 +176,23 @@
     {{-- Narasi Budaya --}}
     <section class="w-full bg-surface-alt py-10 md:py-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-6">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-surface">
-                        <img src="{{ asset('images/brand/weave-closeup.webp') }}" alt="{{ __('ui.catalog.narrative_heading') }}" loading="lazy" class="w-full h-full object-cover">
+            @php
+                // Foto kedua sesuai urutan di tab Galeri Foto
+                $fotoCerita = $product->images->values()->get(1);
+            @endphp
+
+            <div class="grid gap-8 {{ $fotoCerita ? 'md:grid-cols-[2fr_3fr]' : '' }}">
+                @if ($fotoCerita)
+                    <div class="relative h-72 md:h-auto overflow-hidden bg-surface">
+                        <img
+                            src="{{ $fotoCerita->url() }}"
+                            alt=""
+                            loading="lazy"
+                            class="absolute inset-0 h-full w-full object-cover"
+                        >
                     </div>
-                </div>
-                <div class="lg:col-span-6 flex flex-col items-start gap-4">
+                @endif
+                <div class="flex flex-col items-start gap-4 {{ $fotoCerita ? '' : 'max-w-3xl' }}">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
                         {{ __('ui.catalog.narrative_eyebrow') }}
                     </span>

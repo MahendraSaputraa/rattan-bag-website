@@ -1,5 +1,6 @@
 @php
-    $activeSort = in_array(request('sort'), ['harga_terendah', 'harga_tertinggi'], true) ? request('sort') : null;
+    $allowedSorts = \App\Http\Controllers\Public\ProductController::ALLOWED_SORTS;
+    $activeSort = ($sort ?? '') !== '' ? $sort : (in_array(request('sort'), $allowedSorts, true) ? request('sort') : null);
     $activeCategory = $categories->firstWhere('slug', $categorySlug);
 @endphp
 
@@ -77,6 +78,18 @@
                 class="block px-4 py-2 font-label text-sm transition-colors {{ $activeSort === 'harga_tertinggi' ? 'text-on-surface font-semibold bg-surface-alt/60' : 'text-primary hover:bg-surface-alt/40 hover:text-on-surface' }}"
             >
                 {{ __('ui.catalog.sort_price_desc') }}
+            </a>
+            <a
+                href="{{ route('products.index', array_filter(['category' => $categorySlug, 'search' => $search, 'sort' => 'nama_az'])) }}"
+                class="block px-4 py-2 font-label text-sm transition-colors {{ $activeSort === 'nama_az' ? 'text-on-surface font-semibold bg-surface-alt/60' : 'text-primary hover:bg-surface-alt/40 hover:text-on-surface' }}"
+            >
+                {{ __('ui.catalog.sort_name_asc') }}
+            </a>
+            <a
+                href="{{ route('products.index', array_filter(['category' => $categorySlug, 'search' => $search, 'sort' => 'nama_za'])) }}"
+                class="block px-4 py-2 font-label text-sm transition-colors {{ $activeSort === 'nama_za' ? 'text-on-surface font-semibold bg-surface-alt/60' : 'text-primary hover:bg-surface-alt/40 hover:text-on-surface' }}"
+            >
+                {{ __('ui.catalog.sort_name_desc') }}
             </a>
         </div>
     </div>

@@ -25,8 +25,8 @@
                     @if ($categorySlug !== '')
                         <input type="hidden" name="category" value="{{ $categorySlug }}">
                     @endif
-                    @if (in_array(request('sort'), ['harga_terendah', 'harga_tertinggi'], true))
-                        <input type="hidden" name="sort" value="{{ request('sort') }}">
+                    @if ($sort !== '')
+                        <input type="hidden" name="sort" value="{{ $sort }}">
                     @endif
                     <label for="search-produk" class="sr-only">{{ __('ui.catalog.search_placeholder') }}</label>
                     <input

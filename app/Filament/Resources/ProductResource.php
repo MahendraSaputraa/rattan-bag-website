@@ -24,6 +24,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -112,7 +113,7 @@ class ProductResource extends Resource
                                     ->label('Urutan Favorit')
                                     ->numeric()
                                     ->integer()
-                                    ->minValue(0)
+                                    ->minValue(1)
                                     ->nullable()
                                     ->placeholder('Contoh: 1')
                                     ->helperText('Angka terkecil tampil paling depan. Kosongkan jika tidak perlu urutan khusus.'),
@@ -270,6 +271,12 @@ class ProductResource extends Resource
 
                         return $nextState;
                     }),
+                TextInputColumn::make('favorite_order')
+                    ->label('Urutan Favorit')
+                    ->type('number')
+                    ->rules(['nullable', 'integer', 'min:1'])
+                    ->sortable()
+                    ->authorize(fn (): bool => (bool) auth()->user()?->is_admin),
                 TextColumn::make('stock_updated_at')
                     ->label('Stok Diperbarui')
                     ->dateTime('d M Y H:i')

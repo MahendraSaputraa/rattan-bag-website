@@ -383,12 +383,12 @@ class RevisionDecember27Test extends TestCase
         $this->get('/id/produk')
             ->assertOk()
             ->assertSee('Kategori')
-            ->assertSee('Urutkan Harga');
+            ->assertSee('Urutkan');
 
         $this->get('/en/produk')
             ->assertOk()
             ->assertSee('Category')
-            ->assertSee('Sort Price');
+            ->assertSee('Sort by');
 
         // Lowest to highest across page 1 and page 2
         $page1Asc = $this->get('/id/produk?sort=harga_terendah')->assertOk()->getContent();
@@ -450,10 +450,5 @@ class RevisionDecember27Test extends TestCase
             ->assertOk()
             ->assertSee('images/brand/workshop-wide.webp', false)
             ->assertDontSee('workshop-wide.png', false);
-
-        $this->get('/id/produk/'.$product->slug)
-            ->assertOk()
-            ->assertSee('images/brand/weave-closeup.webp', false)
-            ->assertDontSee('weave-closeup.jpg', false);
     }
 }

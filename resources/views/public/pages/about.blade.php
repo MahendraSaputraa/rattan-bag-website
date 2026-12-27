@@ -17,7 +17,7 @@
             <div class="grid gap-8 md:grid-cols-[340px_1fr] md:gap-12">
                 <div class="relative h-80 md:h-auto overflow-hidden bg-surface-alt">
                     <img
-                        src="{{ asset('images/brand/artisan-hands.png') }}"
+                        src="{{ asset('images/brand/artisan-hands.webp') }}"
                         alt="{{ __('ui.about.title') }}"
                         class="absolute inset-0 h-full w-full object-cover object-[50%_15%]"
                     >

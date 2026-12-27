@@ -179,7 +179,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div class="lg:col-span-6">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-surface">
-                        <img src="{{ asset('images/brand/weave-closeup.jpg') }}" alt="{{ __('ui.catalog.narrative_heading') }}" loading="lazy" class="w-full h-full object-cover">
+                        <img src="{{ asset('images/brand/weave-closeup.webp') }}" alt="{{ __('ui.catalog.narrative_heading') }}" loading="lazy" class="w-full h-full object-cover">
                     </div>
                 </div>
                 <div class="lg:col-span-6 flex flex-col items-start gap-4">

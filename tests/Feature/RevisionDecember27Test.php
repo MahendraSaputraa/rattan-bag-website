@@ -416,4 +416,44 @@ class RevisionDecember27Test extends TestCase
             ->assertOk()
             ->assertDontSee('value="invalid_sql_drop"', false);
     }
+
+    public function test_brand_editorial_images_are_webp_and_rendered_without_stale_references(): void
+    {
+        foreach (['hero-rattan.webp', 'weave-closeup.webp', 'artisan-hands.webp', 'workshop-wide.webp'] as $filename) {
+            $this->assertFileExists(public_path("images/brand/{$filename}"));
+        }
+
+        $category = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'slug' => 'tas-webp-uji',
+            'is_active' => true,
+        ]);
+
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee('images/brand/hero-rattan.webp', false)
+            ->assertSee('images/brand/weave-closeup.webp', false)
+            ->assertSee('images/brand/artisan-hands.webp', false)
+            ->assertSee('images/brand/workshop-wide.webp', false)
+            ->assertDontSee('hero-rattan.png', false)
+            ->assertDontSee('weave-closeup.jpg', false)
+            ->assertDontSee('artisan-hands.png', false)
+            ->assertDontSee('workshop-wide.png', false);
+
+        $this->get('/id/tentang-kami')
+            ->assertOk()
+            ->assertSee('images/brand/artisan-hands.webp', false)
+            ->assertDontSee('artisan-hands.png', false);
+
+        $this->get('/id/kontak')
+            ->assertOk()
+            ->assertSee('images/brand/workshop-wide.webp', false)
+            ->assertDontSee('workshop-wide.png', false);
+
+        $this->get('/id/produk/'.$product->slug)
+            ->assertOk()
+            ->assertSee('images/brand/weave-closeup.webp', false)
+            ->assertDontSee('weave-closeup.jpg', false);
+    }
 }

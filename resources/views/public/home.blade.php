@@ -32,10 +32,10 @@
                 <div class="lg:col-span-5 relative">
                     <div class="relative max-w-md mx-auto lg:ml-auto lg:mr-0">
                         <div class="aspect-[4/3] w-full overflow-hidden bg-surface-alt">
-                            <img src="{{ asset('images/brand/hero-rattan.png') }}" alt="{{ __('ui.home.hero_title') }}" class="w-full h-full object-cover">
+                            <img src="{{ asset('images/brand/hero-rattan.webp') }}" alt="{{ __('ui.home.hero_title') }}" class="w-full h-full object-cover">
                         </div>
                         <div class="hidden sm:block absolute -left-4 -bottom-4 w-24 sm:w-28 aspect-square overflow-hidden bg-surface-alt border-4 border-surface">
-                            <img src="{{ asset('images/brand/weave-closeup.jpg') }}" alt="Detail anyaman batang ata" class="w-full h-full object-cover">
+                            <img src="{{ asset('images/brand/weave-closeup.webp') }}" alt="Detail anyaman batang ata" class="w-full h-full object-cover">
                         </div>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10">
                 <div class="lg:col-span-4">
                     <div class="aspect-[4/3] w-full max-w-sm mx-auto lg:mx-0 overflow-hidden bg-surface">
-                        <img src="{{ asset('images/brand/artisan-hands.png') }}" alt="{{ __('ui.home.story_title') }}" loading="lazy" class="w-full h-full object-cover">
+                        <img src="{{ asset('images/brand/artisan-hands.webp') }}" alt="{{ __('ui.home.story_title') }}" loading="lazy" class="w-full h-full object-cover object-[50%_20%]">
                     </div>
                 </div>
                 <div class="lg:col-span-8 flex flex-col items-start gap-4">
@@ -158,7 +158,7 @@
                 </div>
                 <div class="lg:col-span-6">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-surface-alt">
-                        <img src="{{ asset('images/brand/workshop-wide.png') }}" alt="{{ __('ui.home.reseller_eyebrow') }}" loading="lazy" class="w-full h-full object-cover">
+                        <img src="{{ asset('images/brand/workshop-wide.webp') }}" alt="{{ __('ui.home.reseller_eyebrow') }}" loading="lazy" class="w-full h-full object-cover object-[50%_20%]">
                     </div>
                 </div>
             </div>

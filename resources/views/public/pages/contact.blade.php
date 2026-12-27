@@ -28,7 +28,7 @@
                 </div>
                 <div class="lg:col-span-5">
                     <div class="aspect-[4/3] w-full max-w-md mx-auto lg:ml-auto lg:mr-0 overflow-hidden bg-surface-alt">
-                        <img src="{{ asset('images/brand/workshop-wide.png') }}" alt="{{ __('ui.contact.title') }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('images/brand/workshop-wide.webp') }}" alt="{{ __('ui.contact.title') }}" class="w-full h-full object-cover">
                     </div>
                 </div>
             </div>

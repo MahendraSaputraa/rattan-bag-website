@@ -12,6 +12,14 @@ class HomeController extends Controller
 {
     public function index(): View
     {
+        $favoriteProducts = Product::query()
+            ->active()
+            ->favorite()
+            ->with(['category', 'primaryImage'])
+            ->orderedForFavorites()
+            ->take(Product::MAX_FAVORITES)
+            ->get();
+
         $latestProducts = Product::query()
             ->active()
             ->with(['category', 'primaryImage'])
@@ -28,6 +36,6 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        return view('public.home', compact('latestProducts', 'resellerMinQty', 'testimonials'));
+        return view('public.home', compact('favoriteProducts', 'latestProducts', 'resellerMinQty', 'testimonials'));
     }
 }

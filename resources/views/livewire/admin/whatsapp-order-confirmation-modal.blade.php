@@ -240,7 +240,7 @@
                         </h2>
                         @if ($pendingOrders->isNotEmpty())
                             <p class="bbh-wa-modal-subtitle">
-                                Ada {{ $pendingOrders->count() }} pesanan yang belum dikonfirmasi. Apakah pembeli jadi membeli?
+                                Ada {{ $pendingOrders->count() }} klik tombol pesan yang belum dikonfirmasi. Cocokkan dulu dengan chat WhatsApp.
                             </p>
                         @endif
                     </div>

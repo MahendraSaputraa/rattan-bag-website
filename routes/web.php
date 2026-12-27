@@ -38,7 +38,9 @@ Route::prefix('{locale}')
     ->whereIn('locale', ['id', 'en'])
     ->middleware(['set.locale'])
     ->group(function () {
-        Route::get('/pesan/{product:slug}', [WhatsappOrderController::class, 'redirect'])
+        Route::post('/pesan/{product:slug}', [WhatsappOrderController::class, 'store'])
             ->middleware(['throttle:whatsapp-order'])
             ->name('whatsapp.order');
+        Route::get('/pesan/{product:slug}', [WhatsappOrderController::class, 'redirectLegacy'])
+            ->name('whatsapp.order.legacy');
     });

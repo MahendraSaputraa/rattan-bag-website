@@ -88,7 +88,12 @@ class Phase3PublicCatalogAndBilingualTest extends TestCase
             ->assertSee('Tas Rotan Unik')
             ->assertSee(route('whatsapp.order', ['locale' => 'id', 'product' => 'tas-rotan-unik']));
 
+        // Legacy GET route redirects back to product detail without recording an order
         $this->get('/id/pesan/tas-rotan-unik')
+            ->assertRedirect(route('products.show', ['locale' => 'id', 'product' => 'tas-rotan-unik']));
+        $this->assertDatabaseCount('whatsapp_orders', 0);
+
+        $this->post('/id/pesan/tas-rotan-unik')
             ->assertRedirect('https://wa.me/6281238409120?text='.rawurlencode('Halo BaliBeli Handycraft, saya ingin memesan / menanyakan ketersediaan produk "Tas Rotan Unik".'));
 
         $this->get('/en/produk/tas-rotan-unik')
@@ -97,7 +102,7 @@ class Phase3PublicCatalogAndBilingualTest extends TestCase
             ->assertSee('Deskripsi unik Indonesia.')
             ->assertSee(route('whatsapp.order', ['locale' => 'en', 'product' => 'tas-rotan-unik']));
 
-        $this->get('/en/pesan/tas-rotan-unik')
+        $this->post('/en/pesan/tas-rotan-unik')
             ->assertRedirect('https://wa.me/6281238409120?text='.rawurlencode('Hello BaliBeli Handycraft, I would like to order / ask about the availability of "Tas Rotan Unik".'));
     }
 

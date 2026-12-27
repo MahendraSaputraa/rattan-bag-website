@@ -2,8 +2,13 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Request;
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
+
 class UserAgentParser
 {
+    private static ?CrawlerDetect $crawlerDetect = null;
+
     private const BOT_PATTERNS = [
         'bot',
         'crawl',
@@ -126,6 +131,10 @@ class UserAgentParser
             return true;
         }
 
+        if (self::crawlerDetect()->isCrawler($userAgent)) {
+            return true;
+        }
+
         $ua = strtolower($userAgent);
 
         if (! str_contains($ua, 'mozilla/') && ! str_contains($ua, 'opera/')) {
@@ -139,6 +148,23 @@ class UserAgentParser
         }
 
         return false;
+    }
+
+    public static function isPrefetchRequest(Request $request): bool
+    {
+        foreach (['Sec-Purpose', 'Purpose', 'X-Purpose', 'X-Moz'] as $header) {
+            $value = strtolower((string) $request->header($header, ''));
+            if ($value !== '' && (str_contains($value, 'prefetch') || str_contains($value, 'prerender') || str_contains($value, 'preview'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function crawlerDetect(): CrawlerDetect
+    {
+        return self::$crawlerDetect ??= new CrawlerDetect;
     }
 
     public static function deviceType(?string $userAgent): string

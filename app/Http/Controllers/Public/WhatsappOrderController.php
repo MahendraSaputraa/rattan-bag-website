@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 
 class WhatsappOrderController extends Controller
 {
-    public function redirect(
+    public function store(
         Request $request,
         string $locale,
         Product $product,
@@ -38,5 +38,15 @@ class WhatsappOrderController extends Controller
         }
 
         return redirect()->away($whatsappUrl, 302);
+    }
+
+    public function redirectLegacy(string $locale, Product $product): RedirectResponse
+    {
+        abort_unless($product->is_active, 404);
+
+        return redirect()->route('products.show', [
+            'locale' => $locale,
+            'product' => $product->slug,
+        ]);
     }
 }

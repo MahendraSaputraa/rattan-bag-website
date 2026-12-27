@@ -10,7 +10,6 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -129,7 +128,13 @@ class ClientRevisionTest extends TestCase
         ])->assertOk();
 
         $this->assertDatabaseCount('visits', 1);
-        $this->assertSame(2, Visit::query()->firstOrFail()->page_count);
+        $visit = Visit::query()->firstOrFail();
+        $this->assertSame(2, $visit->page_count);
+        $this->assertFalse($visit->is_verified);
+
+        // Browser ping verifies the visit
+        $this->post('/visit/ping')->assertNoContent();
+        $this->assertTrue($visit->fresh()->is_verified);
 
         // Admin browsing public pages should not create a new visit
         $admin = User::factory()->create(['is_admin' => true]);

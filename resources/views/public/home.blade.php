@@ -43,6 +43,28 @@
         </div>
     </section>
 
+    {{-- Produk Favorit (Opsional - dipilih admin, maksimal 6) --}}
+    @if ($favoriteProducts->isNotEmpty())
+        <section class="w-full bg-surface py-10 md:py-14 border-b border-accent/40">
+            <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+                <div class="flex flex-wrap items-baseline justify-between gap-4 mb-6 md:mb-8 border-b border-accent pb-4">
+                    <h2 class="font-headline text-2xl sm:text-3xl lg:text-4xl text-on-surface">
+                        {{ __('ui.home.favorite_title') }}
+                    </h2>
+                    <a href="{{ route('products.index') }}" class="font-label text-sm font-medium text-primary border-b border-accent pb-0.5 hover:border-primary transition-colors">
+                        {{ __('ui.home.view_all') }}
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                    @foreach ($favoriteProducts as $product)
+                        <x-product-card :product="$product" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- Produk Terbaru (6 Produk - FR-03) --}}
     <section class="w-full bg-surface py-10 md:py-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">

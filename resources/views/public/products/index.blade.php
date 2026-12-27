@@ -25,6 +25,9 @@
                     @if ($categorySlug !== '')
                         <input type="hidden" name="category" value="{{ $categorySlug }}">
                     @endif
+                    @if (in_array(request('sort'), ['harga_terendah', 'harga_tertinggi'], true))
+                        <input type="hidden" name="sort" value="{{ request('sort') }}">
+                    @endif
                     <label for="search-produk" class="sr-only">{{ __('ui.catalog.search_placeholder') }}</label>
                     <input
                         id="search-produk"
@@ -39,22 +42,7 @@
                     </button>
                 </form>
 
-                <nav aria-label="Filter kategori" class="flex flex-wrap items-center gap-5">
-                    <a
-                        href="{{ route('products.index', array_filter(['search' => $search])) }}"
-                        class="font-label text-sm font-medium pb-1 transition-colors {{ $categorySlug === '' ? 'text-on-surface border-b border-primary' : 'text-primary hover:text-on-surface' }}"
-                    >
-                        {{ __('ui.catalog.all_categories') }}
-                    </a>
-                    @foreach ($categories as $category)
-                        <a
-                            href="{{ route('products.index', array_filter(['category' => $category->slug, 'search' => $search])) }}"
-                            class="font-label text-sm font-medium pb-1 transition-colors {{ $categorySlug === $category->slug ? 'text-on-surface border-b border-primary' : 'text-primary hover:text-on-surface' }}"
-                        >
-                            {{ $category->translated('name') }}
-                        </a>
-                    @endforeach
-                </nav>
+                @include('partials.filter-produk')
             </div>
 
             @if ($products->isEmpty())

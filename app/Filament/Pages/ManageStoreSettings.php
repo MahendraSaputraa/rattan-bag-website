@@ -44,7 +44,7 @@ class ManageStoreSettings extends Page
             'store_maps_embed_url' => (string) Setting::getValue('store_maps_embed_url', ''),
             'visit_retention_days' => (int) Setting::getValue('visit_retention_days', 1095),
             'visit_timeout_minutes' => (int) Setting::getValue('visit_timeout_minutes', 30),
-            'order_retention_days' => (int) Setting::getValue('order_retention_days', 730),
+            'order_retention_days' => (int) Setting::getValue('order_retention_days', 1825),
         ];
     }
 
@@ -121,7 +121,7 @@ class ManageStoreSettings extends Page
                                 ->minValue(30)
                                 ->maxValue(3650)
                                 ->required()
-                                ->helperText('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 730 hari (2 tahun).'),
+                                ->helperText('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 1.825 hari (5 tahun).'),
                         ])
                         ->columns(2),
                 ])

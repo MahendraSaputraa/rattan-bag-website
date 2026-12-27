@@ -51,7 +51,6 @@
                 <div class="md:border-r md:border-accent md:pr-6 flex flex-col gap-2">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">{{ __('ui.contact.hours_label') }}</span>
                     <p class="font-body text-base text-on-surface tabular-nums">{{ $storeHours }}</p>
-                    <p class="font-body text-sm text-on-surface/75">{{ __('ui.contact.hours_note') }}</p>
                 </div>
                 <div class="flex flex-col gap-2">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">{{ __('ui.contact.connect_label') }}</span>

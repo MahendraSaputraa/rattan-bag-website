@@ -1,2 +1,3 @@
 User-agent: *
-Disallow:
+Disallow: /id/pesan/
+Disallow: /en/pesan/

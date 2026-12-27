@@ -12,7 +12,7 @@ class VisitPingController extends Controller
 {
     public function store(Request $request): Response
     {
-        if (! config('tracking.enabled', true)) {
+        if (! config('tracking.enabled', true) || $request->user()?->is_admin) {
             return response()->noContent();
         }
 

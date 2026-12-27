@@ -77,7 +77,6 @@ class TrackVisit
                 'page_count' => $visit->page_count + 1,
                 'last_active_at' => $now,
                 'duration_seconds' => max(0, (int) $visit->started_at->diffInSeconds($now)),
-                'is_verified' => true,
             ]);
             $request->session()->put('visit_token', $visit->visit_token);
         }
@@ -104,11 +103,8 @@ class TrackVisit
 
     private function isPrefetchOrNonHtml(Request $request, Response $response): bool
     {
-        foreach (['Sec-Purpose', 'Purpose', 'X-Purpose', 'X-Moz'] as $header) {
-            $value = strtolower((string) $request->header($header, ''));
-            if ($value !== '' && (str_contains($value, 'prefetch') || str_contains($value, 'prerender') || str_contains($value, 'preview'))) {
-                return true;
-            }
+        if (UserAgentParser::isPrefetchRequest($request)) {
+            return true;
         }
 
         $contentType = strtolower((string) $response->headers->get('Content-Type', ''));

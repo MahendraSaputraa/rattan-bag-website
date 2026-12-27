@@ -15,10 +15,12 @@ class ProductController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
         $categorySlug = trim((string) $request->query('category', ''));
+        $rawSort = trim((string) $request->query('sort', ''));
+        $sort = in_array($rawSort, ['harga_terendah', 'harga_tertinggi'], true) ? $rawSort : '';
 
         $categories = Category::query()->orderBy('name_id')->get();
 
-        $products = Product::query()
+        $query = Product::query()
             ->active()
             ->with(['category', 'primaryImage'])
             ->when($search !== '', function ($query) use ($search) {
@@ -31,11 +33,23 @@ class ProductController extends Controller
             ->when($categorySlug !== '', function ($query) use ($categorySlug) {
                 $query->whereHas('category', fn ($q) => $q->where('slug', $categorySlug));
             })
-            ->latest()
+            ->latest();
+
+        $arah = match ($request->query('sort')) {
+            'harga_terendah' => 'asc',
+            'harga_tertinggi' => 'desc',
+            default => null,
+        };
+
+        if ($arah) {
+            $query->reorder('price', $arah)->orderByDesc('id');
+        }
+
+        $products = $query
             ->paginate(12)
             ->withQueryString();
 
-        return view('public.products.index', compact('products', 'categories', 'search', 'categorySlug'));
+        return view('public.products.index', compact('products', 'categories', 'search', 'categorySlug', 'sort'));
     }
 
     public function show(string $locale, Product $product): View

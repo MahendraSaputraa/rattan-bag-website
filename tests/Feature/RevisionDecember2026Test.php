@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ManageStoreSettings;
-use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Filament\Resources\TestimonialResource\Pages\CreateTestimonial;
 use App\Filament\Resources\VisitResource\Pages\ListVisits;
 use App\Filament\Resources\WhatsappOrderResource;
@@ -18,7 +17,6 @@ use App\Models\Category;
 use App\Models\PageView;
 use App\Models\Product;
 use App\Models\Setting;
-use App\Models\Testimonial;
 use App\Models\User;
 use App\Models\Visit;
 use App\Models\WhatsappOrder;
@@ -50,14 +48,21 @@ class RevisionDecember2026Test extends TestCase
 
         // Bot request should not record an order
         $this->withHeader('User-Agent', 'UptimeRobot/2.0')
-            ->get('/id/pesan/'.$product->slug)
+            ->post('/id/pesan/'.$product->slug)
             ->assertRedirect();
 
         $this->assertDatabaseCount('whatsapp_orders', 0);
 
-        // Normal browser click records 1 pending order and redirects 302 to wa.me
+        // Legacy GET route redirects to product detail without recording an order
         $this->withHeader('User-Agent', self::BROWSER_UA)
             ->get('/id/pesan/'.$product->slug)
+            ->assertRedirect(route('products.show', ['locale' => 'id', 'product' => $product->slug]));
+
+        $this->assertDatabaseCount('whatsapp_orders', 0);
+
+        // Normal browser POST click records 1 pending order and redirects 302 to wa.me
+        $this->withHeader('User-Agent', self::BROWSER_UA)
+            ->post('/id/pesan/'.$product->slug)
             ->assertRedirect('https://wa.me/6281238409120?text='.rawurlencode('Halo BaliBeli Handycraft, saya ingin memesan / menanyakan ketersediaan produk "Tas Ata Bulat Klasik".'));
 
         $this->assertDatabaseCount('whatsapp_orders', 1);
@@ -72,7 +77,7 @@ class RevisionDecember2026Test extends TestCase
 
         // Repeat click within 10 minutes from same session should deduplicate
         $this->withHeader('User-Agent', self::BROWSER_UA)
-            ->get('/id/pesan/'.$product->slug)
+            ->post('/id/pesan/'.$product->slug)
             ->assertRedirect();
 
         $this->assertDatabaseCount('whatsapp_orders', 1);
@@ -84,7 +89,7 @@ class RevisionDecember2026Test extends TestCase
         ]);
 
         $this->withHeader('User-Agent', self::BROWSER_UA)
-            ->get('/id/pesan/'.$outOfStock->slug)
+            ->post('/id/pesan/'.$outOfStock->slug)
             ->assertRedirect();
 
         $this->assertDatabaseCount('whatsapp_orders', 1);
@@ -295,7 +300,7 @@ class RevisionDecember2026Test extends TestCase
 
         $this->assertDatabaseCount('visits', 0);
 
-        // Single HTML GET starts unverified visit (not counted in dashboard until ping or 2nd page)
+        // Single HTML GET starts unverified visit (not counted in dashboard until ping)
         $this->withHeaders([
             'User-Agent' => self::BROWSER_UA,
             'Accept' => 'text/html',
@@ -304,12 +309,20 @@ class RevisionDecember2026Test extends TestCase
         $visit = Visit::query()->firstOrFail();
         $this->assertFalse($visit->is_verified);
 
+        // Second HTML GET without ping still keeps is_verified = false
+        $this->withHeaders([
+            'User-Agent' => self::BROWSER_UA,
+            'Accept' => 'text/html',
+        ])->get('/id/produk')->assertOk();
+        $this->assertFalse($visit->fresh()->is_verified);
+
         $admin = User::factory()->create(['is_admin' => true]);
         $this->actingAs($admin);
         Livewire::test(VisitStatsOverview::class)
             ->assertSee('0');
 
-        // Ping verifies visit
+        // Guest browser ping verifies visit
+        auth()->logout();
         $this->post('/visit/ping')->assertNoContent();
         $this->assertTrue($visit->fresh()->is_verified);
 
@@ -645,9 +658,9 @@ class RevisionDecember2026Test extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(ManageStoreSettings::class)
-            ->assertSet('data.order_retention_days', 730)
+            ->assertSet('data.order_retention_days', 1825)
             ->assertSee('Masa Simpan Data Pesanan (hari)')
-            ->assertSee('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 730 hari (2 tahun).')
+            ->assertSee('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 1.825 hari (5 tahun).')
             ->set('data.order_retention_days', 365)
             ->call('save')
             ->assertHasNoErrors();
@@ -664,14 +677,12 @@ class RevisionDecember2026Test extends TestCase
             ->call('save')
             ->assertHasErrors(['data.order_retention_days']);
 
-        // Migration inserts 730 when absent and preserves existing value
-        \Illuminate\Support\Facades\DB::table('settings')->where('key', 'order_retention_days')->delete();
-        \Illuminate\Support\Facades\Cache::forget('setting.order_retention_days');
-
-        $migration = require database_path('migrations/2026_12_21_000001_add_order_retention_days_setting.php');
+        // Migration updates legacy 730 -> 1825 and preserves custom values
+        Setting::setValue('order_retention_days', '730');
+        $migration = require database_path('migrations/2026_12_27_000001_update_order_retention_days_default_to_1825.php');
         $migration->up();
 
-        $this->assertSame('730', Setting::getValue('order_retention_days'));
+        $this->assertSame('1825', Setting::getValue('order_retention_days'));
 
         Setting::setValue('order_retention_days', '500');
         $migration->up();

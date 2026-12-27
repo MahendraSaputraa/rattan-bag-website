@@ -87,7 +87,8 @@ class PageController extends Controller
     public function privacy(): View
     {
         $retentionDays = (int) Setting::getValue('visit_retention_days', 1095);
+        $orderRetentionDays = (int) Setting::getValue('order_retention_days', 1825);
 
-        return view('public.pages.privacy', compact('retentionDays'));
+        return view('public.pages.privacy', compact('retentionDays', 'orderRetentionDays'));
     }
 }

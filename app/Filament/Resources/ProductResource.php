@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -23,10 +24,12 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProductResource extends Resource
@@ -91,6 +94,28 @@ class ProductResource extends Resource
                                 Toggle::make('is_active')
                                     ->label('Tampilkan di Katalog Publik')
                                     ->default(true),
+                                Toggle::make('is_favorite')
+                                    ->label('Tampilkan di Produk Favorit')
+                                    ->default(false)
+                                    ->helperText('Maksimal 6 produk favorit yang ditampilkan di beranda.')
+                                    ->rule(static fn (?Product $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                                        if (! (bool) $value) {
+                                            return;
+                                        }
+
+                                        $ignoreId = $record?->exists ? $record->getKey() : null;
+                                        if (Product::hasReachedFavoriteLimit($ignoreId)) {
+                                            $fail('Sudah ada '.Product::MAX_FAVORITES.' produk favorit. Matikan salah satunya terlebih dahulu.');
+                                        }
+                                    }),
+                                TextInput::make('favorite_order')
+                                    ->label('Urutan Favorit')
+                                    ->numeric()
+                                    ->integer()
+                                    ->minValue(0)
+                                    ->nullable()
+                                    ->placeholder('Contoh: 1')
+                                    ->helperText('Angka terkecil tampil paling depan. Kosongkan jika tidak perlu urutan khusus.'),
                             ])
                             ->columns(2),
 
@@ -208,6 +233,43 @@ class ProductResource extends Resource
                     ->formatStateUsing(fn (int $state): string => $state <= 0 ? 'Habis' : "{$state} unit")
                     ->color(fn (int $state): string => $state <= 0 ? 'danger' : ($state <= 5 ? 'warning' : 'success'))
                     ->sortable(),
+                ToggleColumn::make('is_favorite')
+                    ->label('Favorit')
+                    ->sortable()
+                    ->authorize(fn (): bool => (bool) auth()->user()?->is_admin)
+                    ->updateStateUsing(function (Product $record, mixed $state): mixed {
+                        $nextState = (bool) $state;
+
+                        if ($nextState && ! $record->is_favorite) {
+                            $limitMessage = 'Sudah ada '.Product::MAX_FAVORITES.' produk favorit. Matikan salah satunya terlebih dahulu.';
+
+                            $updated = DB::transaction(function () use ($record): bool {
+                                if (Product::hasReachedFavoriteLimit($record->getKey(), lock: true)) {
+                                    return false;
+                                }
+
+                                $record->update(['is_favorite' => true]);
+
+                                return true;
+                            });
+
+                            if (! $updated) {
+                                Notification::make()
+                                    ->warning()
+                                    ->title('Batas produk favorit tercapai')
+                                    ->body($limitMessage)
+                                    ->send();
+
+                                return ['error' => $limitMessage];
+                            }
+
+                            return true;
+                        }
+
+                        $record->update(['is_favorite' => $nextState]);
+
+                        return $nextState;
+                    }),
                 TextColumn::make('stock_updated_at')
                     ->label('Stok Diperbarui')
                     ->dateTime('d M Y H:i')

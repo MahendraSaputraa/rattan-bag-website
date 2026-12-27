@@ -20,7 +20,7 @@ class WhatsappOrderRecorder
         string $source,
         bool $checkBot = true
     ): ?WhatsappOrder {
-        if ($checkBot && UserAgentParser::isBot($request->userAgent())) {
+        if ($checkBot && (UserAgentParser::isBot($request->userAgent()) || UserAgentParser::isPrefetchRequest($request))) {
             return null;
         }
 

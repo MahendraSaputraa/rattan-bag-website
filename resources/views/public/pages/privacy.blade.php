@@ -31,11 +31,16 @@
                 </aside>
 
                 <div class="lg:col-span-8 max-w-2xl flex flex-col">
+                    @php
+                        $formattedOrderDays = app()->getLocale() === 'en'
+                            ? number_format($orderRetentionDays, 0, '.', ',')
+                            : number_format($orderRetentionDays, 0, ',', '.');
+                    @endphp
                     @foreach (__('ui.privacy.sections') as $index => $section)
                         <article id="{{ $section['id'] }}" class="{{ $index > 0 ? 'border-t border-accent pt-7' : '' }} pb-7">
                             <h2 class="font-headline text-2xl text-on-surface mb-3">{{ $section['title'] }}</h2>
                             <p class="font-body text-base text-on-surface/90 leading-relaxed">
-                                {{ str_replace(':days', (string) $retentionDays, $section['body']) }}
+                                {{ str_replace([':days', ':order_days'], [(string) $retentionDays, $formattedOrderDays], $section['body']) }}
                             </p>
                             @if ($section['id'] === 'bagian-kontak')
                                 <a href="{{ \App\Support\PublicHelper::whatsappUrl(__('ui.catalog.wa_general_message')) }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block font-label text-sm font-medium text-primary border-b border-accent pb-0.5 hover:border-primary">

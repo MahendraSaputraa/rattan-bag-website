@@ -15,6 +15,8 @@ class Product extends Model
     use HasBilingualAttributes;
     use HasFactory;
 
+    public const MAX_FAVORITES = 6;
+
     protected $fillable = [
         'category_id',
         'slug',
@@ -32,6 +34,8 @@ class Product extends Model
         'preorder_lead_time_en',
         'stock_updated_at',
         'is_active',
+        'is_favorite',
+        'favorite_order',
     ];
 
     protected function casts(): array
@@ -42,6 +46,8 @@ class Product extends Model
             'weight_grams' => 'integer',
             'stock_updated_at' => 'datetime',
             'is_active' => 'boolean',
+            'is_favorite' => 'boolean',
+            'favorite_order' => 'integer',
         ];
     }
 
@@ -99,6 +105,29 @@ class Product extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeFavorite(Builder $query): Builder
+    {
+        return $query->where('is_favorite', true);
+    }
+
+    public function scopeOrderedForFavorites(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw('CASE WHEN favorite_order IS NULL THEN 1 ELSE 0 END ASC')
+            ->orderBy('favorite_order')
+            ->latest()
+            ->orderByDesc('id');
+    }
+
+    public static function hasReachedFavoriteLimit(?int $ignoreProductId = null, bool $lock = false): bool
+    {
+        return static::query()
+            ->where('is_favorite', true)
+            ->when($ignoreProductId !== null, fn (Builder $query) => $query->whereKeyNot($ignoreProductId))
+            ->when($lock, fn (Builder $query) => $query->lockForUpdate())
+            ->count() >= self::MAX_FAVORITES;
     }
 
     public function isOutOfStock(): bool

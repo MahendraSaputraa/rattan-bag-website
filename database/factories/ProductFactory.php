@@ -29,6 +29,8 @@ class ProductFactory extends Factory
             'stock' => fake()->numberBetween(1, 25),
             'stock_updated_at' => now(),
             'is_active' => true,
+            'is_favorite' => false,
+            'favorite_order' => null,
         ];
     }
 

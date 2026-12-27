@@ -14,13 +14,15 @@
                 </h1>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                <div class="lg:col-span-5">
-                    <div class="aspect-[4/5] w-full overflow-hidden bg-surface-alt">
-                        <img src="{{ asset('images/brand/artisan-hands.png') }}" alt="{{ __('ui.about.title') }}" class="w-full h-full object-cover">
-                    </div>
+            <div class="grid gap-8 md:grid-cols-[340px_1fr] md:gap-12">
+                <div class="relative h-80 md:h-auto overflow-hidden bg-surface-alt">
+                    <img
+                        src="{{ asset('images/brand/artisan-hands.png') }}"
+                        alt="{{ __('ui.about.title') }}"
+                        class="absolute inset-0 h-full w-full object-cover object-[50%_15%]"
+                    >
                 </div>
-                <div class="lg:col-span-7 flex flex-col gap-5 font-body text-base sm:text-lg text-on-surface/90 leading-relaxed">
+                <div class="space-y-5 font-body text-base sm:text-lg text-on-surface/90 leading-relaxed">
                     <p>{{ __('ui.about.p1') }}</p>
                     <p>{{ __('ui.about.p2') }}</p>
                     <p>{{ __('ui.about.p3') }}</p>

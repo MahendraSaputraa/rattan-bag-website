@@ -136,21 +136,33 @@
                         </div>
                     @endif
 
-                    @php
-                        $orderActionUrl = $outOfStock
-                            ? $whatsappProductUrl
-                            : route('whatsapp.order', ['locale' => app()->getLocale(), 'product' => $product->slug]);
-                    @endphp
-
                     <div class="w-full pt-2 flex flex-col gap-3">
-                        <a
-                            href="{{ $orderActionUrl }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90"
-                        >
-                            {{ $outOfStock ? __('ui.catalog.ask_whatsapp') : __('ui.catalog.order_whatsapp') }}
-                        </a>
+                        @if ($outOfStock)
+                            <a
+                                href="{{ $whatsappProductUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90"
+                            >
+                                {{ __('ui.catalog.ask_whatsapp') }}
+                            </a>
+                        @else
+                            <form
+                                method="POST"
+                                action="{{ route('whatsapp.order', ['locale' => app()->getLocale(), 'product' => $product->slug]) }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="w-full"
+                            >
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer"
+                                >
+                                    {{ __('ui.catalog.order_whatsapp') }}
+                                </button>
+                            </form>
+                        @endif
 
                         <p class="font-label text-xs text-primary leading-relaxed">
                             {{ __('ui.catalog.stock_disclaimer') }}

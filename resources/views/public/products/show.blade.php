@@ -181,18 +181,25 @@
                 $fotoCerita = $product->images->values()->get(1);
             @endphp
 
-            <div class="grid gap-8 {{ $fotoCerita ? 'md:grid-cols-[2fr_3fr]' : '' }}">
-                @if ($fotoCerita)
-                    <div class="relative h-72 md:h-auto overflow-hidden bg-surface">
+            <div class="grid gap-8 md:grid-cols-[2fr_3fr]">
+                <div class="relative h-72 md:h-auto overflow-hidden bg-surface">
+                    @if ($fotoCerita)
                         <img
                             src="{{ $fotoCerita->url() }}"
                             alt=""
                             loading="lazy"
                             class="absolute inset-0 h-full w-full object-cover"
                         >
-                    </div>
-                @endif
-                <div class="flex flex-col items-start gap-4 {{ $fotoCerita ? '' : 'max-w-3xl' }}">
+                    @else
+                        <img
+                            src="{{ asset('images/brand/artisan-hands.webp') }}"
+                            alt=""
+                            loading="lazy"
+                            class="absolute inset-0 h-full w-full object-cover object-[50%_20%]"
+                        >
+                    @endif
+                </div>
+                <div class="flex flex-col items-start gap-4">
                     <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium">
                         {{ __('ui.catalog.narrative_eyebrow') }}
                     </span>

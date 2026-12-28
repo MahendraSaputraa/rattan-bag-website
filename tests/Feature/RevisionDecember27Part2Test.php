@@ -16,10 +16,40 @@ class RevisionDecember27Part2Test extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_item_1_product_detail_narrative_uses_second_gallery_image_and_hides_photo_when_missing(): void
+    public function test_item_1_product_detail_narrative_uses_second_gallery_image_or_about_fallback(): void
     {
+        $this->assertFileExists(public_path('images/brand/artisan-hands.webp'));
+
         $category = Category::factory()->create();
 
+        // Product with 0 photos falls back to artisan-hands.webp in 2-column grid (ID & EN)
+        $zeroPhotoProduct = Product::factory()->create([
+            'category_id' => $category->id,
+            'slug' => 'tas-tanpa-foto',
+            'is_active' => true,
+        ]);
+
+        foreach (['/id/produk/', '/en/produk/'] as $prefix) {
+            $zeroHtml = $this->get($prefix.$zeroPhotoProduct->slug)
+                ->assertOk()
+                ->assertSee('md:grid-cols-[2fr_3fr]', false)
+                ->assertSee('images/brand/artisan-hands.webp', false)
+                ->assertDontSee('max-w-3xl', false)
+                ->assertDontSee('weave-closeup.webp', false)
+                ->getContent();
+
+            $narrativeHeading = str_starts_with($prefix, '/en/')
+                ? 'Cultural Story &amp; Weaving Process'
+                : 'Narasi Budaya &amp; Proses Anyaman';
+            $narrativePos = strpos($zeroHtml, $narrativeHeading);
+            $this->assertNotFalse($narrativePos);
+            $gridStartPos = strrpos(substr($zeroHtml, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');
+            $this->assertNotFalse($gridStartPos);
+            $this->assertStringNotContainsString('items-center', substr($zeroHtml, $gridStartPos, 80));
+            $this->assertStringContainsString('images/brand/artisan-hands.webp', substr($zeroHtml, $gridStartPos, $narrativePos - $gridStartPos));
+        }
+
+        // Product with 1 photo shows artisan-hands.webp fallback in 2-column grid (ID & EN)
         $singlePhotoProduct = Product::factory()->create([
             'category_id' => $category->id,
             'slug' => 'tas-satu-foto',
@@ -31,14 +61,39 @@ class RevisionDecember27Part2Test extends TestCase
             'sort_order' => 0,
         ]);
 
-        // Product with 1 photo shows narrative without photo and uses max-w-3xl
+        foreach (['/id/produk/', '/en/produk/'] as $prefix) {
+            $singleHtml = $this->get($prefix.$singlePhotoProduct->slug)
+                ->assertOk()
+                ->assertSee('md:grid-cols-[2fr_3fr]', false)
+                ->assertSee('images/brand/artisan-hands.webp', false)
+                ->assertDontSee('max-w-3xl', false)
+                ->assertDontSee('weave-closeup.webp', false)
+                ->getContent();
+
+            $narrativeHeading = str_starts_with($prefix, '/en/')
+                ? 'Cultural Story &amp; Weaving Process'
+                : 'Narasi Budaya &amp; Proses Anyaman';
+            $narrativePos = strpos($singleHtml, $narrativeHeading);
+            $this->assertNotFalse($narrativePos);
+            $gridStartPos = strrpos(substr($singleHtml, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');
+            $this->assertNotFalse($gridStartPos);
+            $this->assertStringNotContainsString('items-center', substr($singleHtml, $gridStartPos, 80));
+            $this->assertStringContainsString('images/brand/artisan-hands.webp', substr($singleHtml, $gridStartPos, $narrativePos - $gridStartPos));
+        }
+
+        // Uploading a 2nd photo to the 1-photo product automatically replaces artisan-hands.webp
+        ProductImage::query()->create([
+            'product_id' => $singlePhotoProduct->id,
+            'image_path' => 'products/foto-kedua-baru.jpg',
+            'sort_order' => 1,
+        ]);
+
         $this->get('/id/produk/'.$singlePhotoProduct->slug)
             ->assertOk()
-            ->assertSee('max-w-3xl', false)
-            ->assertDontSee('md:grid-cols-[2fr_3fr]', false)
-            ->assertDontSee('weave-closeup.webp', false);
+            ->assertSee('products/foto-kedua-baru.jpg', false)
+            ->assertDontSee('artisan-hands.webp', false);
 
-        // Product with 2+ photos uses the 2nd image ordered by sort_order ASC, id ASC
+        // Product with 2+ photos uses the 2nd image ordered by sort_order ASC, id ASC (ID & EN)
         $multiPhotoProduct = Product::factory()->create([
             'category_id' => $category->id,
             'slug' => 'tas-dua-foto',
@@ -60,19 +115,24 @@ class RevisionDecember27Part2Test extends TestCase
             'sort_order' => 10,
         ]);
 
-        $html = $this->get('/id/produk/'.$multiPhotoProduct->slug)->assertOk()->getContent();
-        $this->assertStringContainsString('md:grid-cols-[2fr_3fr]', $html);
-        $this->assertStringContainsString('products/kedua-narasi.jpg', $html);
-        $this->assertStringNotContainsString('max-w-3xl', $html);
+        foreach (['/id/produk/', '/en/produk/'] as $prefix) {
+            $html = $this->get($prefix.$multiPhotoProduct->slug)->assertOk()->getContent();
+            $this->assertStringContainsString('md:grid-cols-[2fr_3fr]', $html);
+            $this->assertStringContainsString('products/kedua-narasi.jpg', $html);
+            $this->assertStringNotContainsString('artisan-hands.webp', $html);
+            $this->assertStringNotContainsString('max-w-3xl', $html);
 
-        // Both top gallery and narrative section appear cleanly without items-center on the narrative grid
-        $narrativePos = strpos($html, 'Narasi Budaya &amp; Proses Anyaman');
-        $this->assertNotFalse($narrativePos);
-        $gridStartPos = strrpos(substr($html, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');
-        $this->assertNotFalse($gridStartPos);
-        $gridTag = substr($html, $gridStartPos, 80);
-        $this->assertStringNotContainsString('items-center', $gridTag);
-        $this->assertStringContainsString('products/kedua-narasi.jpg', substr($html, $gridStartPos, $narrativePos - $gridStartPos));
+            $narrativeHeading = str_starts_with($prefix, '/en/')
+                ? 'Cultural Story &amp; Weaving Process'
+                : 'Narasi Budaya &amp; Proses Anyaman';
+            $narrativePos = strpos($html, $narrativeHeading);
+            $this->assertNotFalse($narrativePos);
+            $gridStartPos = strrpos(substr($html, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');
+            $this->assertNotFalse($gridStartPos);
+            $gridTag = substr($html, $gridStartPos, 80);
+            $this->assertStringNotContainsString('items-center', $gridTag);
+            $this->assertStringContainsString('products/kedua-narasi.jpg', substr($html, $gridStartPos, $narrativePos - $gridStartPos));
+        }
     }
 
     public function test_item_2_admin_favorite_order_inline_column_and_tie_breaker_ordering(): void

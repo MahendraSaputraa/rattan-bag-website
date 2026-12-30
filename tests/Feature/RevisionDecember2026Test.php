@@ -136,13 +136,19 @@ class RevisionDecember2026Test extends TestCase
         Livewire::test(WhatsappOrderConfirmationModal::class)
             ->assertSet('isOpen', true)
             ->assertSee('Tas Ata Bulat Klasik')
-            ->call('confirmOrder', $order->id)
+            ->call('startConfirmOrder', $order->id)
+            ->assertSet('confirmingOrderId', $order->id)
+            ->assertSet('saleQuantity', 25)
+            ->assertSet('saleTotalPaid', 3700000)
+            ->call('confirmOrder')
             ->assertDispatched('whatsapp-order-updated')
             ->assertSee('Kurangi stok Tas Ata Bulat Klasik sebanyak 25 unit')
             ->assertSee('Perbarui Stok');
 
         $order->refresh();
         $this->assertSame(WhatsappOrder::STATUS_CONFIRMED, $order->status);
+        $this->assertSame(3700000, $order->total_paid);
+        $this->assertSame(now()->toDateString(), $order->sold_at?->toDateString());
         $this->assertNotNull($order->confirmed_at);
         $this->assertSame(30, $product->fresh()->stock);
 
@@ -658,36 +664,36 @@ class RevisionDecember2026Test extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(ManageStoreSettings::class)
-            ->assertSet('data.order_retention_days', 1825)
+            ->assertSet('data.order_retention_days', 3650)
             ->assertSee('Masa Simpan Data Pesanan (hari)')
-            ->assertSee('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 1.825 hari (5 tahun).')
-            ->set('data.order_retention_days', 365)
+            ->assertSee('Masa simpan minimal 3.650 hari (10 tahun) sesuai Pasal 25 PP Nomor 80 Tahun 2019. Bawaan 3.650 hari (10 tahun).')
+            ->set('data.order_retention_days', 4000)
             ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame('365', Setting::getValue('order_retention_days'));
+        $this->assertSame('4000', Setting::getValue('order_retention_days'));
 
         Livewire::test(ManageStoreSettings::class)
-            ->set('data.order_retention_days', 10)
+            ->set('data.order_retention_days', 1825)
             ->call('save')
             ->assertHasErrors(['data.order_retention_days']);
 
         Livewire::test(ManageStoreSettings::class)
-            ->set('data.order_retention_days', 4000)
+            ->set('data.order_retention_days', 8000)
             ->call('save')
             ->assertHasErrors(['data.order_retention_days']);
 
-        // Migration updates legacy 730 -> 1825 and preserves custom values
-        Setting::setValue('order_retention_days', '730');
-        $migration = require database_path('migrations/2026_12_27_000001_update_order_retention_days_default_to_1825.php');
+        // Migration updates legacy 1825 -> 3650 and preserves custom values >= 3650
+        Setting::setValue('order_retention_days', '1825');
+        $migration = require database_path('migrations/2026_12_30_000002_update_order_retention_days_to_3650.php');
         $migration->up();
 
-        $this->assertSame('1825', Setting::getValue('order_retention_days'));
+        $this->assertSame('3650', Setting::getValue('order_retention_days'));
 
-        Setting::setValue('order_retention_days', '500');
+        Setting::setValue('order_retention_days', '4000');
         $migration->up();
 
-        $this->assertSame('500', Setting::getValue('order_retention_days'));
+        $this->assertSame('4000', Setting::getValue('order_retention_days'));
     }
 
     public function test_product_code_is_displayed_beside_category_on_catalog_card_and_detail_header(): void

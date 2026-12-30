@@ -6,6 +6,7 @@ use App\Filament\Widgets\DailyVisitsChart;
 use App\Filament\Widgets\DashboardAccountWidget;
 use App\Filament\Widgets\MostPurchasedProductsWidget;
 use App\Filament\Widgets\MostViewedProductsWidget;
+use App\Filament\Widgets\PendapatanWidget;
 use App\Filament\Widgets\VisitStatsOverview;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -41,6 +42,7 @@ class Dashboard extends BaseDashboard
                 Grid::make($this->getColumns())
                     ->key('bottom-widgets-grid')
                     ->schema(fn (): array => $this->getWidgetsSchemaComponents([
+                        PendapatanWidget::class,
                         DailyVisitsChart::class,
                         MostViewedProductsWidget::class,
                         MostPurchasedProductsWidget::class,

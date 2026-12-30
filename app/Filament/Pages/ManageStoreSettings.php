@@ -44,7 +44,7 @@ class ManageStoreSettings extends Page
             'store_maps_embed_url' => (string) Setting::getValue('store_maps_embed_url', ''),
             'visit_retention_days' => (int) Setting::getValue('visit_retention_days', 1095),
             'visit_timeout_minutes' => (int) Setting::getValue('visit_timeout_minutes', 30),
-            'order_retention_days' => (int) Setting::getValue('order_retention_days', 1825),
+            'order_retention_days' => (int) Setting::getValue('order_retention_days', 3650),
         ];
     }
 
@@ -118,10 +118,10 @@ class ManageStoreSettings extends Page
                                 ->label('Masa Simpan Data Pesanan (hari)')
                                 ->numeric()
                                 ->integer()
-                                ->minValue(30)
-                                ->maxValue(3650)
+                                ->minValue(3650)
+                                ->maxValue(7300)
                                 ->required()
-                                ->helperText('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 1.825 hari (5 tahun).'),
+                                ->helperText('Masa simpan minimal 3.650 hari (10 tahun) sesuai Pasal 25 PP Nomor 80 Tahun 2019. Bawaan 3.650 hari (10 tahun).'),
                         ])
                         ->columns(2),
                 ])
@@ -181,7 +181,7 @@ class ManageStoreSettings extends Page
                 'data.store_maps_embed_url' => ['nullable', 'url', 'max:800', 'starts_with:https://www.google.com/maps/embed'],
                 'data.visit_retention_days' => ['required', 'integer', 'min:30', 'max:3650'],
                 'data.visit_timeout_minutes' => ['required', 'integer', 'min:5', 'max:180'],
-                'data.order_retention_days' => ['required', 'integer', 'min:30', 'max:3650'],
+                'data.order_retention_days' => ['required', 'integer', 'min:3650', 'max:7300'],
             ],
             [
                 'data.whatsapp_number.required' => 'Nomor WhatsApp Pemilik wajib diisi.',
@@ -190,6 +190,7 @@ class ManageStoreSettings extends Page
                 'data.store_maps_url.url' => 'Tautan Google Maps harus berupa URL yang valid.',
                 'data.store_maps_embed_url.url' => 'Tautan Semat Google Maps harus berupa URL yang valid.',
                 'data.store_maps_embed_url.starts_with' => 'Tautan Semat Google Maps harus diawali https://www.google.com/maps/embed.',
+                'data.order_retention_days.min' => 'Masa simpan data pesanan minimal 3.650 hari (10 tahun).',
             ]
         )->validate();
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\WhatsappOrderResource\Pages;
+use App\Filament\Support\FormPenjualan;
 use App\Models\WhatsappOrder;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -24,9 +25,9 @@ class WhatsappOrderResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Katalog Toko';
 
-    protected static ?string $modelLabel = 'Pesanan WhatsApp';
+    protected static ?string $modelLabel = 'Pesanan & Penjualan';
 
-    protected static ?string $pluralModelLabel = 'Pesanan WhatsApp';
+    protected static ?string $pluralModelLabel = 'Pesanan & Penjualan';
 
     protected static ?int $navigationSort = 3;
 
@@ -83,19 +84,24 @@ class WhatsappOrderResource extends Resource
                     ->label('Estimasi')
                     ->formatStateUsing(fn (int $state): string => 'Rp '.number_format($state, 0, ',', '.'))
                     ->sortable(),
+                TextColumn::make('total_paid')
+                    ->label('Total Dibayar')
+                    ->formatStateUsing(fn (WhatsappOrder $record): ?string => $record->formattedTotalPaid())
+                    ->weight('semibold')
+                    ->color('warning')
+                    ->placeholder('-')
+                    ->sortable(),
                 TextColumn::make('source')
                     ->label('Sumber')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        WhatsappOrder::SOURCE_CALCULATOR => 'Kalkulator',
-                        default => 'Detail Produk',
-                    })
-                    ->color(fn (string $state): string => $state === WhatsappOrder::SOURCE_CALCULATOR ? 'info' : 'gray'),
-                TextColumn::make('locale')
-                    ->label('Bahasa')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state): string => strtoupper($state))
-                    ->color('gray'),
+                    ->formatStateUsing(fn (string $state): string => WhatsappOrder::sourceLabel($state))
+                    ->color(fn (string $state): string => match ($state) {
+                        WhatsappOrder::SOURCE_CALCULATOR => 'info',
+                        WhatsappOrder::SOURCE_STORE => 'success',
+                        WhatsappOrder::SOURCE_WHATSAPP => 'primary',
+                        WhatsappOrder::SOURCE_INSTAGRAM => 'warning',
+                        default => 'gray',
+                    }),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -110,15 +116,33 @@ class WhatsappOrderResource extends Resource
                         default => 'warning',
                     })
                     ->sortable(),
+                TextColumn::make('sold_at')
+                    ->label('Tanggal Penjualan')
+                    ->date('d M Y')
+                    ->placeholder('-')
+                    ->sortable(),
+                TextColumn::make('sales_note')
+                    ->label('Catatan')
+                    ->placeholder('-')
+                    ->limit(40)
+                    ->tooltip(fn (?string $state): ?string => $state),
+                TextColumn::make('locale')
+                    ->label('Bahasa')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => strtoupper($state))
+                    ->color('gray')
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Waktu Klik')
                     ->dateTime('d M Y, H.i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('confirmed_at')
                     ->label('Waktu Konfirmasi')
                     ->dateTime('d M Y, H.i')
                     ->placeholder('-')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -130,39 +154,41 @@ class WhatsappOrderResource extends Resource
                     ]),
                 SelectFilter::make('source')
                     ->label('Sumber')
-                    ->options([
-                        WhatsappOrder::SOURCE_DETAIL => 'Detail Produk',
-                        WhatsappOrder::SOURCE_CALCULATOR => 'Kalkulator',
-                    ]),
+                    ->options(WhatsappOrder::sourceFilterOptions()),
             ])
             ->recordActions([
-                Action::make('confirm')
+                Action::make('jadiBeli')
                     ->label('Jadi Beli')
                     ->icon('heroicon-o-check-circle')
                     ->color('warning')
+                    ->modalHeading('Catat Penjualan')
+                    ->modalDescription(function (WhatsappOrder $record): string {
+                        $productName = $record->product?->name_id ?? 'Produk';
+                        $code = filled($record->product?->code) ? " ({$record->product->code})" : '';
+
+                        return "{$productName}{$code} — Estimasi di website: {$record->formattedEstimatedTotal()} ({$record->quantity} unit).";
+                    })
+                    ->modalSubmitActionLabel('Simpan Penjualan')
                     ->visible(fn (WhatsappOrder $record): bool => $record->status === WhatsappOrder::STATUS_PENDING)
-                    ->action(function (WhatsappOrder $record): void {
+                    ->fillForm(fn (WhatsappOrder $record): array => [
+                        'quantity' => $record->quantity,
+                        'total_paid' => $record->estimated_total
+                            ?? FormPenjualan::hargaNormal($record->product_id, $record->quantity),
+                        'sold_at' => now()->toDateString(),
+                        'sales_note' => $record->sales_note,
+                    ])
+                    ->schema(FormPenjualan::isian())
+                    ->action(function (array $data, WhatsappOrder $record): void {
                         $record->update([
+                            'quantity' => (int) $data['quantity'],
+                            'total_paid' => (int) $data['total_paid'],
+                            'sold_at' => $data['sold_at'],
+                            'sales_note' => FormPenjualan::normalizeNote($data['sales_note'] ?? null),
                             'status' => WhatsappOrder::STATUS_CONFIRMED,
                             'confirmed_at' => now(),
                         ]);
 
-                        $productName = $record->product?->name_id ?? 'Produk';
-                        $updateStockUrl = ProductResource::getUrl('index', ['update_stock' => $record->product_id]);
-
-                        Notification::make()
-                            ->warning()
-                            ->title('Pengingat Perbarui Stok')
-                            ->body("Kurangi stok {$productName} sebanyak {$record->quantity} unit")
-                            ->persistent()
-                            ->actions([
-                                Action::make('updateStock')
-                                    ->label('Perbarui Stok')
-                                    ->button()
-                                    ->color('warning')
-                                    ->url($updateStockUrl),
-                            ])
-                            ->send();
+                        FormPenjualan::notifyUpdateStock($record);
                     }),
                 Action::make('cancel')
                     ->label('Batal')
@@ -179,6 +205,57 @@ class WhatsappOrderResource extends Resource
                             ->info()
                             ->title('Pesanan ditandai Batal')
                             ->body('Stok produk tidak berubah.')
+                            ->send();
+                    }),
+                Action::make('ubahPenjualan')
+                    ->label('Ubah Penjualan')
+                    ->icon('heroicon-o-pencil-square')
+                    ->color('info')
+                    ->modalHeading('Ubah Penjualan')
+                    ->modalSubmitActionLabel('Simpan Penjualan')
+                    ->visible(fn (WhatsappOrder $record): bool => $record->status === WhatsappOrder::STATUS_CONFIRMED)
+                    ->fillForm(fn (WhatsappOrder $record): array => [
+                        'quantity' => $record->quantity,
+                        'total_paid' => $record->total_paid
+                            ?? $record->estimated_total
+                            ?? FormPenjualan::hargaNormal($record->product_id, $record->quantity),
+                        'sold_at' => $record->sold_at?->toDateString()
+                            ?? $record->confirmed_at?->toDateString()
+                            ?? now()->toDateString(),
+                        'sales_note' => $record->sales_note,
+                    ])
+                    ->schema(FormPenjualan::isian())
+                    ->action(function (array $data, WhatsappOrder $record): void {
+                        $record->update([
+                            'quantity' => (int) $data['quantity'],
+                            'total_paid' => (int) $data['total_paid'],
+                            'sold_at' => $data['sold_at'],
+                            'sales_note' => FormPenjualan::normalizeNote($data['sales_note'] ?? null),
+                        ]);
+
+                        Notification::make()
+                            ->success()
+                            ->title('Data penjualan berhasil diperbarui')
+                            ->send();
+                    }),
+                Action::make('batalkanPenjualan')
+                    ->label('Batalkan')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading('Batalkan Penjualan?')
+                    ->modalDescription('Status penjualan akan diubah menjadi Batal dan nilainya tidak lagi dihitung dalam total pendapatan.')
+                    ->modalSubmitActionLabel('Ya, Batalkan')
+                    ->visible(fn (WhatsappOrder $record): bool => $record->status === WhatsappOrder::STATUS_CONFIRMED)
+                    ->action(function (WhatsappOrder $record): void {
+                        $record->update([
+                            'status' => WhatsappOrder::STATUS_CANCELLED,
+                        ]);
+
+                        Notification::make()
+                            ->info()
+                            ->title('Penjualan dibatalkan')
+                            ->body('Nilainya tidak lagi dihitung dalam total pendapatan.')
                             ->send();
                     }),
                 DeleteAction::make()

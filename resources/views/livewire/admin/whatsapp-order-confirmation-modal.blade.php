@@ -224,6 +224,122 @@
                 font-size: 0.875rem;
                 font-weight: 500;
             }
+            .bbh-wa-sale-banner {
+                margin-top: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                border-radius: 0.5rem;
+                background: #fffbeb;
+                border: 1px solid #fde68a;
+                padding: 0.75rem 1rem;
+                font-size: 0.875rem;
+                color: #78350f;
+            }
+            .dark .bbh-wa-sale-banner {
+                background: rgba(245, 158, 11, 0.12);
+                border-color: rgba(245, 158, 11, 0.4);
+                color: #fde68a;
+            }
+            .bbh-wa-sale-form {
+                margin-top: 1rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+                overflow-y: auto;
+                min-height: 0;
+                flex: 1 1 auto;
+                padding-right: 0.25rem;
+            }
+            .bbh-wa-sale-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+            @media (max-width: 640px) {
+                .bbh-wa-sale-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .bbh-wa-field label {
+                display: block;
+                font-size: 0.875rem;
+                font-weight: 600;
+                margin-bottom: 0.375rem;
+                color: #18181b;
+            }
+            .dark .bbh-wa-field label {
+                color: #f4f4f5;
+            }
+            .bbh-wa-required {
+                color: #dc2626;
+            }
+            .bbh-wa-input,
+            .bbh-wa-input-group {
+                width: 100%;
+                border-radius: 0.5rem;
+                border: 1px solid #d4d4d8;
+                background: #ffffff;
+                color: #18181b;
+                font-size: 0.875rem;
+            }
+            .bbh-wa-input {
+                padding: 0.55rem 0.75rem;
+                box-sizing: border-box;
+            }
+            .bbh-wa-input-group {
+                display: flex;
+                align-items: center;
+                overflow: hidden;
+            }
+            .bbh-wa-input-prefix {
+                padding: 0.55rem 0.65rem 0.55rem 0.75rem;
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: #52525b;
+                background: #fafafa;
+                border-right: 1px solid #e4e4e7;
+            }
+            .bbh-wa-input-group input {
+                width: 100%;
+                border: none;
+                background: transparent;
+                padding: 0.55rem 0.75rem;
+                color: inherit;
+                font-size: 0.875rem;
+                outline: none;
+            }
+            .dark .bbh-wa-input,
+            .dark .bbh-wa-input-group {
+                border-color: rgba(255, 255, 255, 0.2);
+                background: #27272a;
+                color: #f4f4f5;
+            }
+            .dark .bbh-wa-input-prefix {
+                background: rgba(255, 255, 255, 0.05);
+                border-color: rgba(255, 255, 255, 0.12);
+                color: #d4d4d8;
+            }
+            .bbh-wa-help {
+                margin: 0.25rem 0 0;
+                font-size: 0.75rem;
+                color: #71717a;
+            }
+            .dark .bbh-wa-help {
+                color: #a1a1aa;
+            }
+            .bbh-wa-error {
+                margin: 0.25rem 0 0;
+                font-size: 0.75rem;
+                color: #dc2626;
+            }
+            .bbh-wa-sale-actions {
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                margin-top: 0.25rem;
+            }
         </style>
 
         <div
@@ -233,110 +349,221 @@
             aria-labelledby="wa-order-modal-title"
         >
             <div class="bbh-wa-modal-dialog">
-                <div class="bbh-wa-modal-header">
-                    <div>
-                        <h2 id="wa-order-modal-title" class="bbh-wa-modal-title">
-                            Konfirmasi Pesanan WhatsApp
-                        </h2>
-                        @if ($pendingOrders->isNotEmpty())
+                @if ($confirmingOrder !== null)
+                    <div class="bbh-wa-modal-header">
+                        <div>
+                            <h2 id="wa-order-modal-title" class="bbh-wa-modal-title">
+                                Catat Penjualan
+                            </h2>
                             <p class="bbh-wa-modal-subtitle">
-                                Ada {{ $pendingOrders->count() }} klik tombol pesan yang belum dikonfirmasi. Cocokkan dulu dengan chat WhatsApp.
+                                {{ $confirmingOrder->product?->name_id ?? 'Produk dihapus' }}@if (filled($confirmingOrder->product?->code)) ({{ $confirmingOrder->product->code }})@endif
                             </p>
-                        @endif
-                    </div>
-
-                    <button
-                        type="button"
-                        wire:click="remindLater"
-                        class="bbh-wa-modal-close"
-                        aria-label="Tutup"
-                    >
-                        <x-filament::icon icon="heroicon-o-x-mark" style="width: 1.25rem; height: 1.25rem;" />
-                    </button>
-                </div>
-
-                @if ($pendingOrders->isNotEmpty())
-                    <div class="bbh-wa-modal-list">
-                        <div class="bbh-wa-modal-cols">
-                            <div>Produk</div>
-                            <div>Jumlah</div>
-                            <div>Estimasi</div>
-                            <div style="text-align: right;">Aksi</div>
                         </div>
 
-                        <div>
-                            @foreach ($pendingOrders as $order)
-                                <div class="bbh-wa-modal-row">
-                                    <div>
-                                        <p class="bbh-wa-modal-product">
-                                            {{ $order->product?->name_id ?? 'Produk dihapus' }}
-                                        </p>
-                                        <p class="bbh-wa-modal-time">
-                                            {{ $order->created_at?->translatedFormat('d M Y, H.i') }}
-                                        </p>
-                                    </div>
-                                    <div class="bbh-wa-modal-qty">
-                                        {{ $order->quantity }} unit
-                                    </div>
-                                    <div class="bbh-wa-modal-total">
-                                        {{ $order->formattedEstimatedTotal() }}
-                                    </div>
-                                    <div class="bbh-wa-modal-actions">
-                                        <button
-                                            type="button"
-                                            wire:click="confirmOrder({{ $order->id }})"
-                                            class="bbh-wa-btn-primary"
-                                        >
-                                            Jadi Beli
-                                        </button>
-                                        <button
-                                            type="button"
-                                            wire:click="cancelOrder({{ $order->id }})"
-                                            class="bbh-wa-btn-secondary"
-                                        >
-                                            Batal
-                                        </button>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                @if ($lastConfirmedReminder !== null)
-                    <div class="bbh-wa-modal-reminder">
-                        <div>
-                            <p style="margin: 0; font-weight: 600;">Pengingat Perbarui Stok:</p>
-                            <p style="margin: 0.125rem 0 0;">"Kurangi stok {{ $lastConfirmedReminder['product_name'] }} sebanyak {{ $lastConfirmedReminder['quantity'] }} unit"</p>
-                        </div>
-                        <a
-                            href="{{ $lastConfirmedReminder['update_stock_url'] }}"
-                            class="bbh-wa-btn-primary"
-                        >
-                            Perbarui Stok
-                        </a>
-                    </div>
-                @endif
-
-                <div class="bbh-wa-modal-footer">
-                    @if ($pendingOrders->isEmpty())
                         <button
                             type="button"
-                            wire:click="closeModal"
-                            class="bbh-wa-btn-secondary bbh-wa-btn-footer"
+                            wire:click="cancelSaleForm"
+                            class="bbh-wa-modal-close"
+                            aria-label="Kembali"
                         >
-                            Tutup
+                            <x-filament::icon icon="heroicon-o-x-mark" style="width: 1.25rem; height: 1.25rem;" />
                         </button>
-                    @else
+                    </div>
+
+                    <div class="bbh-wa-sale-banner">
+                        <span>Estimasi di website, {{ $confirmingOrder->quantity }} unit</span>
+                        <strong>{{ $confirmingOrder->formattedEstimatedTotal() }}</strong>
+                    </div>
+
+                    <form wire:submit="confirmOrder" class="bbh-wa-sale-form">
+                        <div class="bbh-wa-sale-grid">
+                            <div class="bbh-wa-field">
+                                <label for="wa-sale-qty">Jumlah (unit)<span class="bbh-wa-required">*</span></label>
+                                <input
+                                    id="wa-sale-qty"
+                                    type="number"
+                                    min="1"
+                                    max="{{ \App\Filament\Support\FormPenjualan::MAX_QUANTITY }}"
+                                    step="1"
+                                    wire:model="saleQuantity"
+                                    class="bbh-wa-input"
+                                    required
+                                >
+                                @error('saleQuantity')
+                                    <p class="bbh-wa-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div class="bbh-wa-field">
+                                <label for="wa-sale-date">Tanggal Penjualan<span class="bbh-wa-required">*</span></label>
+                                <input
+                                    id="wa-sale-date"
+                                    type="date"
+                                    max="{{ now()->toDateString() }}"
+                                    wire:model="saleSoldAt"
+                                    class="bbh-wa-input"
+                                    required
+                                >
+                                @error('saleSoldAt')
+                                    <p class="bbh-wa-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="bbh-wa-field">
+                            <label for="wa-sale-total">Total Dibayar<span class="bbh-wa-required">*</span></label>
+                            <div class="bbh-wa-input-group">
+                                <span class="bbh-wa-input-prefix">Rp</span>
+                                <input
+                                    id="wa-sale-total"
+                                    type="number"
+                                    min="0"
+                                    max="{{ \App\Filament\Support\FormPenjualan::MAX_TOTAL_PAID }}"
+                                    step="1"
+                                    wire:model="saleTotalPaid"
+                                    required
+                                >
+                            </div>
+                            <p class="bbh-wa-help">Isi harga deal untuk semua unit, tanpa ongkos kirim.</p>
+                            @error('saleTotalPaid')
+                                <p class="bbh-wa-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="bbh-wa-field">
+                            <label for="wa-sale-note">Catatan (opsional)</label>
+                            <input
+                                id="wa-sale-note"
+                                type="text"
+                                maxlength="150"
+                                wire:model="saleNote"
+                                class="bbh-wa-input"
+                            >
+                            <p class="bbh-wa-help">Jangan isi nama atau nomor telepon pembeli.</p>
+                            @error('saleNote')
+                                <p class="bbh-wa-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="bbh-wa-sale-actions">
+                            <button type="submit" class="bbh-wa-btn-primary bbh-wa-btn-footer">
+                                Simpan Penjualan
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="cancelSaleForm"
+                                class="bbh-wa-btn-secondary bbh-wa-btn-footer"
+                            >
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <div class="bbh-wa-modal-header">
+                        <div>
+                            <h2 id="wa-order-modal-title" class="bbh-wa-modal-title">
+                                Konfirmasi Pesanan WhatsApp
+                            </h2>
+                            @if ($pendingOrders->isNotEmpty())
+                                <p class="bbh-wa-modal-subtitle">
+                                    Ada {{ $pendingOrders->count() }} klik tombol pesan yang belum dikonfirmasi. Cocokkan dulu dengan chat WhatsApp.
+                                </p>
+                            @endif
+                        </div>
+
                         <button
                             type="button"
                             wire:click="remindLater"
-                            class="bbh-wa-btn-secondary bbh-wa-btn-footer"
+                            class="bbh-wa-modal-close"
+                            aria-label="Tutup"
                         >
-                            Ingatkan Nanti
+                            <x-filament::icon icon="heroicon-o-x-mark" style="width: 1.25rem; height: 1.25rem;" />
                         </button>
+                    </div>
+
+                    @if ($pendingOrders->isNotEmpty())
+                        <div class="bbh-wa-modal-list">
+                            <div class="bbh-wa-modal-cols">
+                                <div>Produk</div>
+                                <div>Jumlah</div>
+                                <div>Estimasi</div>
+                                <div style="text-align: right;">Aksi</div>
+                            </div>
+
+                            <div>
+                                @foreach ($pendingOrders as $order)
+                                    <div class="bbh-wa-modal-row">
+                                        <div>
+                                            <p class="bbh-wa-modal-product">
+                                                {{ $order->product?->name_id ?? 'Produk dihapus' }}
+                                            </p>
+                                            <p class="bbh-wa-modal-time">
+                                                {{ $order->created_at?->translatedFormat('d M Y, H.i') }}
+                                            </p>
+                                        </div>
+                                        <div class="bbh-wa-modal-qty">
+                                            {{ $order->quantity }} unit
+                                        </div>
+                                        <div class="bbh-wa-modal-total">
+                                            {{ $order->formattedEstimatedTotal() }}
+                                        </div>
+                                        <div class="bbh-wa-modal-actions">
+                                            <button
+                                                type="button"
+                                                wire:click="startConfirmOrder({{ $order->id }})"
+                                                class="bbh-wa-btn-primary"
+                                            >
+                                                Jadi Beli
+                                            </button>
+                                            <button
+                                                type="button"
+                                                wire:click="cancelOrder({{ $order->id }})"
+                                                class="bbh-wa-btn-secondary"
+                                            >
+                                                Batal
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     @endif
-                </div>
+
+                    @if ($lastConfirmedReminder !== null)
+                        <div class="bbh-wa-modal-reminder">
+                            <div>
+                                <p style="margin: 0; font-weight: 600;">Pengingat Perbarui Stok:</p>
+                                <p style="margin: 0.125rem 0 0;">"Kurangi stok {{ $lastConfirmedReminder['product_name'] }} sebanyak {{ $lastConfirmedReminder['quantity'] }} unit"</p>
+                            </div>
+                            <a
+                                href="{{ $lastConfirmedReminder['update_stock_url'] }}"
+                                class="bbh-wa-btn-primary"
+                            >
+                                Perbarui Stok
+                            </a>
+                        </div>
+                    @endif
+
+                    <div class="bbh-wa-modal-footer">
+                        @if ($pendingOrders->isEmpty())
+                            <button
+                                type="button"
+                                wire:click="closeModal"
+                                class="bbh-wa-btn-secondary bbh-wa-btn-footer"
+                            >
+                                Tutup
+                            </button>
+                        @else
+                            <button
+                                type="button"
+                                wire:click="remindLater"
+                                class="bbh-wa-btn-secondary bbh-wa-btn-footer"
+                            >
+                                Ingatkan Nanti
+                            </button>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
     @endif

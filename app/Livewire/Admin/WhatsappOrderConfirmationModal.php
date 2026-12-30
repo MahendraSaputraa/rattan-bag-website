@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin;
 
 use App\Filament\Resources\ProductResource;
+use App\Filament\Support\FormPenjualan;
 use App\Models\WhatsappOrder;
-use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -14,6 +14,16 @@ use Livewire\Component;
 class WhatsappOrderConfirmationModal extends Component
 {
     public bool $isOpen = false;
+
+    public ?int $confirmingOrderId = null;
+
+    public string|int|null $saleQuantity = null;
+
+    public string|int|null $saleTotalPaid = null;
+
+    public ?string $saleSoldAt = null;
+
+    public ?string $saleNote = null;
 
     /**
      * @var array{product_name: string, quantity: int, update_stock_url: string}|null
@@ -47,7 +57,19 @@ class WhatsappOrderConfirmationModal extends Component
             ->get();
     }
 
-    public function confirmOrder(int $orderId): void
+    public function getConfirmingOrderProperty(): ?WhatsappOrder
+    {
+        if ($this->confirmingOrderId === null) {
+            return null;
+        }
+
+        return WhatsappOrder::query()
+            ->pending()
+            ->with('product')
+            ->find($this->confirmingOrderId);
+    }
+
+    public function startConfirmOrder(int $orderId): void
     {
         if (! auth()->user()?->is_admin) {
             return;
@@ -59,27 +81,70 @@ class WhatsappOrderConfirmationModal extends Component
             return;
         }
 
+        $this->resetValidation();
+        $this->confirmingOrderId = $order->id;
+        $this->saleQuantity = $order->quantity;
+        $this->saleTotalPaid = $order->estimated_total
+            ?? FormPenjualan::hargaNormal($order->product_id, $order->quantity);
+        $this->saleSoldAt = now()->toDateString();
+        $this->saleNote = $order->sales_note ?? '';
+    }
+
+    public function cancelSaleForm(): void
+    {
+        $this->resetSaleForm();
+    }
+
+    public function confirmOrder(): void
+    {
+        if (! auth()->user()?->is_admin || $this->confirmingOrderId === null) {
+            return;
+        }
+
+        $validated = $this->validate(
+            [
+                'saleQuantity' => ['required', 'integer', 'min:1', 'max:'.FormPenjualan::MAX_QUANTITY],
+                'saleTotalPaid' => ['required', 'integer', 'min:0', 'max:'.FormPenjualan::MAX_TOTAL_PAID],
+                'saleSoldAt' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+                'saleNote' => ['nullable', 'string', 'max:150'],
+            ],
+            [
+                'saleQuantity.required' => 'Jumlah wajib diisi.',
+                'saleQuantity.integer' => 'Jumlah harus berupa bilangan bulat.',
+                'saleQuantity.min' => 'Jumlah minimal 1 unit.',
+                'saleQuantity.max' => 'Jumlah maksimal '.number_format(FormPenjualan::MAX_QUANTITY, 0, ',', '.').' unit.',
+                'saleTotalPaid.required' => 'Total dibayar wajib diisi.',
+                'saleTotalPaid.integer' => 'Total dibayar harus berupa angka bulat.',
+                'saleTotalPaid.min' => 'Total dibayar tidak boleh negatif.',
+                'saleTotalPaid.max' => 'Total dibayar melebihi batas maksimum.',
+                'saleSoldAt.required' => 'Tanggal penjualan wajib diisi.',
+                'saleSoldAt.date_format' => 'Format tanggal penjualan tidak valid.',
+                'saleSoldAt.before_or_equal' => 'Tanggal penjualan tidak boleh melebihi hari ini.',
+                'saleNote.max' => 'Catatan maksimal 150 karakter.',
+            ]
+        );
+
+        $order = WhatsappOrder::query()->pending()->with('product')->find($this->confirmingOrderId);
+
+        if (! $order) {
+            $this->resetSaleForm();
+
+            return;
+        }
+
         $order->update([
+            'quantity' => (int) $validated['saleQuantity'],
+            'total_paid' => (int) $validated['saleTotalPaid'],
+            'sold_at' => $validated['saleSoldAt'],
+            'sales_note' => FormPenjualan::normalizeNote($validated['saleNote'] ?? null),
             'status' => WhatsappOrder::STATUS_CONFIRMED,
             'confirmed_at' => now(),
         ]);
 
+        FormPenjualan::notifyUpdateStock($order);
+
         $productName = $order->product?->name_id ?? 'Produk';
         $updateStockUrl = ProductResource::getUrl('index', ['update_stock' => $order->product_id]);
-
-        Notification::make()
-            ->warning()
-            ->title('Pengingat Perbarui Stok')
-            ->body("Kurangi stok {$productName} sebanyak {$order->quantity} unit")
-            ->persistent()
-            ->actions([
-                Action::make('updateStock')
-                    ->label('Perbarui Stok')
-                    ->button()
-                    ->color('warning')
-                    ->url($updateStockUrl),
-            ])
-            ->send();
 
         $this->lastConfirmedReminder = [
             'product_name' => $productName,
@@ -87,6 +152,7 @@ class WhatsappOrderConfirmationModal extends Component
             'update_stock_url' => $updateStockUrl,
         ];
 
+        $this->resetSaleForm();
         $this->dispatch('whatsapp-order-updated');
     }
 
@@ -122,20 +188,33 @@ class WhatsappOrderConfirmationModal extends Component
 
     public function remindLater(): void
     {
+        $this->resetSaleForm();
         session()->put('whatsapp_order_modal_dismissed', true);
         $this->isOpen = false;
     }
 
     public function closeModal(): void
     {
+        $this->resetSaleForm();
         $this->lastConfirmedReminder = null;
         $this->isOpen = false;
+    }
+
+    private function resetSaleForm(): void
+    {
+        $this->confirmingOrderId = null;
+        $this->saleQuantity = null;
+        $this->saleTotalPaid = null;
+        $this->saleSoldAt = null;
+        $this->saleNote = null;
+        $this->resetValidation();
     }
 
     public function render(): View
     {
         return view('livewire.admin.whatsapp-order-confirmation-modal', [
-            'pendingOrders' => $this->pendingOrders,
+            'pendingOrders' => $this->isOpen ? $this->pendingOrders : collect(),
+            'confirmingOrder' => $this->isOpen ? $this->confirmingOrder : null,
         ]);
     }
 }

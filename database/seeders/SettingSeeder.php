@@ -14,7 +14,7 @@ class SettingSeeder extends Seeder
             'reseller_discount_percent' => '20',
             'whatsapp_number' => '6281238409120',
             'visit_retention_days' => '1095',
-            'order_retention_days' => '1825',
+            'order_retention_days' => '3650',
             'visit_timeout_minutes' => '30',
             'store_address_id' => 'Jl. Raya Kerajinan No. 42, Gianyar, Bali 80571',
             'store_address_en' => 'Jl. Raya Kerajinan No. 42, Gianyar, Bali 80571',

@@ -47,20 +47,20 @@ class RevisionDecember27Test extends TestCase
     public function test_item_3_privacy_policy_includes_order_data_retention_and_fixes_typo_without_auto_delete_claim(): void
     {
         Setting::setValue('visit_retention_days', '1095');
-        Setting::setValue('order_retention_days', '1825');
+        Setting::setValue('order_retention_days', '3650');
 
         $this->get('/id/kebijakan-privasi')
             ->assertOk()
             ->assertSee('menjelajahi')
             ->assertDontSee('menjelahi')
-            ->assertSee('Saat Anda menekan tombol pemesanan, sistem juga mencatat produk, jumlah, estimasi total, bahasa, dan waktu klik, tanpa nama atau nomor telepon Anda.')
-            ->assertSee('Data pesanan disimpan selama 1.825 hari (5 tahun) sejak tombol pemesanan ditekan, mengacu pada Pasal 25 Peraturan Pemerintah Nomor 80 Tahun 2019.')
+            ->assertSee('Kami mencatat produk, jumlah, estimasi harga, total yang dibayar, sumber, status, dan tanggal penjualan. Nama dan nomor telepon pembeli tidak disimpan. Data ini disimpan selama 10 tahun untuk pencatatan penjualan.')
+            ->assertSee('Data pesanan dan penjualan disimpan selama 3.650 hari (10 tahun), mengacu pada Pasal 25 Peraturan Pemerintah Nomor 80 Tahun 2019.')
             ->assertDontSee('data pesanan dihapus secara otomatis');
 
         $this->get('/en/kebijakan-privasi')
             ->assertOk()
-            ->assertSee('When you press the order button, the system also records the product, quantity, estimated total, language, and click time, without your name or phone number.')
-            ->assertSee('Order records are retained for 1,825 days (5 years) from the time the order button is pressed, in accordance with Article 25 of Government Regulation No. 80 of 2019.');
+            ->assertSee('We record the product, quantity, estimated price, amount paid, source, status, and date of sale. Buyer names and phone numbers are not stored. This data is kept for 10 years for sales records.')
+            ->assertSee('Order and sales records are retained for 3,650 days (10 years), in accordance with Article 25 of Government Regulation No. 80 of 2019.');
     }
 
     public function test_item_4_order_retention_days_defaults_to_1825_and_migration_preserves_custom_value(): void
@@ -69,19 +69,19 @@ class RevisionDecember27Test extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(ManageStoreSettings::class)
-            ->assertSet('data.order_retention_days', 1825)
-            ->assertSee('Batas lama penyimpanan data pesanan WhatsApp dalam hari. Bawaan 1.825 hari (5 tahun).');
+            ->assertSet('data.order_retention_days', 3650)
+            ->assertSee('Masa simpan minimal 3.650 hari (10 tahun) sesuai Pasal 25 PP Nomor 80 Tahun 2019. Bawaan 3.650 hari (10 tahun).');
 
-        Setting::setValue('order_retention_days', '730');
-        $migration = require database_path('migrations/2026_12_27_000001_update_order_retention_days_default_to_1825.php');
+        Setting::setValue('order_retention_days', '1825');
+        $migration = require database_path('migrations/2026_12_30_000002_update_order_retention_days_to_3650.php');
         $migration->up();
 
-        $this->assertSame('1825', Setting::getValue('order_retention_days'));
+        $this->assertSame('3650', Setting::getValue('order_retention_days'));
 
-        Setting::setValue('order_retention_days', '900');
+        Setting::setValue('order_retention_days', '4000');
         $migration->up();
 
-        $this->assertSame('900', Setting::getValue('order_retention_days'));
+        $this->assertSame('4000', Setting::getValue('order_retention_days'));
     }
 
     public function test_item_6_homepage_hides_favorites_when_empty_and_displays_ordered_active_favorites_above_latest(): void

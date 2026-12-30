@@ -4,7 +4,6 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Pages\Dashboard;
 use App\Models\Product;
-use App\Models\WhatsappOrder;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
@@ -28,16 +27,7 @@ class MostPurchasedProductsWidget extends TableWidget
         $resolved = Dashboard::resolvePeriod($this->pageFilters['period'] ?? null);
         $start = $resolved['start'];
 
-        $orderConstraint = function (Builder $query) use ($start): void {
-            $query->where('status', WhatsappOrder::STATUS_CONFIRMED)
-                ->where(function (Builder $dateQuery) use ($start): void {
-                    $dateQuery->where('confirmed_at', '>=', $start)
-                        ->orWhere(function (Builder $fallback) use ($start): void {
-                            $fallback->whereNull('confirmed_at')
-                                ->where('created_at', '>=', $start);
-                        });
-                });
-        };
+        $orderConstraint = fn (Builder $query): Builder => $query->confirmedInPeriod($start);
 
         return $table
             ->heading("Produk Paling Banyak Dibeli ({$resolved['label']})")

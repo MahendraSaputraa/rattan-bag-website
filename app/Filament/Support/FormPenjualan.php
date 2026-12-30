@@ -49,8 +49,7 @@ class FormPenjualan
                 ->helperText('Isi harga deal untuk semua unit, tanpa ongkos kirim.'),
             TextInput::make('sales_note')
                 ->label('Catatan (opsional)')
-                ->maxLength(150)
-                ->helperText('Jangan isi nama atau nomor telepon pembeli.'),
+                ->maxLength(150),
         ];
     }
 

@@ -19,6 +19,8 @@ class WhatsappOrder extends Model
 
     public const SOURCE_CALCULATOR = 'kalkulator';
 
+    public const SOURCE_CART = 'keranjang';
+
     public const SOURCE_STORE = 'toko';
 
     public const SOURCE_WHATSAPP = 'whatsapp';
@@ -126,6 +128,7 @@ class WhatsappOrder extends Model
         return [
             self::SOURCE_DETAIL => 'Detail Produk',
             self::SOURCE_CALCULATOR => 'Kalkulator',
+            self::SOURCE_CART => 'Keranjang',
             self::SOURCE_STORE => 'Toko',
             self::SOURCE_WHATSAPP => 'WhatsApp Langsung',
             self::SOURCE_INSTAGRAM => 'Instagram',

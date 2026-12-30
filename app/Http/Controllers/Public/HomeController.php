@@ -48,10 +48,8 @@ class HomeController extends Controller
         $resellerMinQty = (int) Setting::getValue('reseller_min_qty', 10);
 
         $testimonials = Testimonial::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->latest()
-            ->take(6)
+            ->tampil()
+            ->take(3)
             ->get();
 
         return view('public.home', compact('favoriteProducts', 'bestSellingProducts', 'latestProducts', 'resellerMinQty', 'testimonials'));

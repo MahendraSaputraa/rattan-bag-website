@@ -4,19 +4,24 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\TestimonialResource\Pages;
 use App\Models\Testimonial;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class TestimonialResource extends Resource
@@ -32,6 +37,20 @@ class TestimonialResource extends Resource
     protected static ?string $pluralModelLabel = 'Testimoni Pembeli';
 
     protected static ?int $navigationSort = 4;
+
+    public static function getNavigationBadge(): ?string
+    {
+        $jumlah = Testimonial::query()
+            ->where('status', Testimonial::STATUS_PENDING)
+            ->count();
+
+        return $jumlah > 0 ? (string) $jumlah : null;
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'warning';
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -53,6 +72,21 @@ class TestimonialResource extends Resource
                                 1 => '1 Bintang',
                             ])
                             ->default(5)
+                            ->required(),
+                        Select::make('product_id')
+                            ->label('Produk yang Dibeli')
+                            ->relationship('product', 'name_id')
+                            ->searchable()
+                            ->preload()
+                            ->nullable(),
+                        Select::make('status')
+                            ->label('Status Persetujuan')
+                            ->options([
+                                Testimonial::STATUS_PENDING => 'Menunggu',
+                                Testimonial::STATUS_APPROVED => 'Disetujui',
+                                Testimonial::STATUS_REJECTED => 'Ditolak',
+                            ])
+                            ->default(Testimonial::STATUS_APPROVED)
                             ->required(),
                         TextInput::make('buyer_role_id')
                             ->label('Keterangan / Kota (Indonesia)')
@@ -76,7 +110,7 @@ class TestimonialResource extends Resource
                     ])
                     ->columns(2),
 
-                Section::make('Isi Testimoni')
+                Section::make('Isi Testimoni & Foto')
                     ->schema([
                         Textarea::make('content_id')
                             ->label('Testimoni (Indonesia)')
@@ -87,6 +121,18 @@ class TestimonialResource extends Resource
                             ->nullable()
                             ->rows(4)
                             ->helperText('Jika dikosongkan, halaman Inggris otomatis menampilkan versi Bahasa Indonesia.'),
+                        FileUpload::make('photos')
+                            ->label('Foto Testimoni')
+                            ->image()
+                            ->multiple()
+                            ->maxFiles(4)
+                            ->maxSize(5120)
+                            ->disk('public')
+                            ->directory('testimoni')
+                            ->visibility('public')
+                            ->reorderable()
+                            ->openable()
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
             ]);
@@ -95,28 +141,92 @@ class TestimonialResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('sort_order')
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('buyer_name')
-                    ->label('Nama Pembeli')
+                    ->label('Nama')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('buyer_role_id')
-                    ->label('Keterangan')
-                    ->placeholder('-'),
                 TextColumn::make('rating')
-                    ->label('Rating')
-                    ->formatStateUsing(fn (int $state): string => "{$state}/5")
+                    ->label('Penilaian')
+                    ->formatStateUsing(fn (int $state): string => str_repeat('★', max(1, min(5, $state))).str_repeat('☆', max(0, 5 - max(1, min(5, $state)))))
+                    ->color('warning')
+                    ->sortable(),
+                TextColumn::make('content_id')
+                    ->label('Isi')
+                    ->limit(50)
+                    ->tooltip(fn (?string $state): ?string => $state)
+                    ->searchable(),
+                ImageColumn::make('photos')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->circular()
+                    ->stacked()
+                    ->limit(3)
+                    ->limitedRemainingText()
+                    ->placeholder('-'),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        Testimonial::STATUS_APPROVED => 'Disetujui',
+                        Testimonial::STATUS_REJECTED => 'Ditolak',
+                        default => 'Menunggu',
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        Testimonial::STATUS_APPROVED => 'success',
+                        Testimonial::STATUS_REJECTED => 'danger',
+                        default => 'warning',
+                    })
                     ->sortable(),
                 IconColumn::make('is_active')
                     ->label('Aktif')
-                    ->boolean(),
+                    ->boolean()
+                    ->toggleable(),
                 TextColumn::make('sort_order')
                     ->label('Urutan')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->options([
+                        Testimonial::STATUS_PENDING => 'Menunggu',
+                        Testimonial::STATUS_APPROVED => 'Disetujui',
+                        Testimonial::STATUS_REJECTED => 'Ditolak',
+                    ]),
             ])
             ->recordActions([
+                Action::make('setujui')
+                    ->label('Setujui')
+                    ->icon('heroicon-o-check')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn (Testimonial $record): bool => $record->status !== Testimonial::STATUS_APPROVED)
+                    ->action(function (Testimonial $record): void {
+                        $record->update(['status' => Testimonial::STATUS_APPROVED]);
+
+                        Notification::make()
+                            ->success()
+                            ->title('Testimoni disetujui')
+                            ->send();
+                    }),
+                Action::make('tolak')
+                    ->label('Tolak')
+                    ->icon('heroicon-o-x-mark')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn (Testimonial $record): bool => $record->status !== Testimonial::STATUS_REJECTED)
+                    ->action(function (Testimonial $record): void {
+                        $record->update(['status' => Testimonial::STATUS_REJECTED]);
+
+                        Notification::make()
+                            ->info()
+                            ->title('Testimoni ditolak')
+                            ->send();
+                    }),
                 EditAction::make()->label('Ubah'),
                 DeleteAction::make()->label('Hapus'),
             ])

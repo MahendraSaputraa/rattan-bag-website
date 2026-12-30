@@ -147,6 +147,15 @@
                                 {{ __('ui.catalog.ask_whatsapp') }}
                             </a>
                         @else
+                            <button
+                                type="button"
+                                data-tambah-keranjang="{{ $product->id }}"
+                                data-berhasil="{{ __('ui.keranjang_berhasil') }}"
+                                class="w-full inline-flex items-center justify-center border border-primary text-primary px-6 py-3.5 rounded-sm font-label text-sm font-medium transition-colors hover:bg-primary hover:text-on-primary cursor-pointer"
+                            >
+                                {{ __('ui.keranjang_tambah') }}
+                            </button>
+
                             <form
                                 method="POST"
                                 action="{{ route('whatsapp.order', ['locale' => app()->getLocale(), 'product' => $product->slug]) }}"

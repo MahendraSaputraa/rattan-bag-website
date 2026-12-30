@@ -12,9 +12,7 @@ class PageController extends Controller
     public function about(): View
     {
         $testimonials = Testimonial::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->latest()
+            ->tampil()
             ->take(6)
             ->get();
 

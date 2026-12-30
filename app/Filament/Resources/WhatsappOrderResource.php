@@ -96,7 +96,7 @@ class WhatsappOrderResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => WhatsappOrder::sourceLabel($state))
                     ->color(fn (string $state): string => match ($state) {
-                        WhatsappOrder::SOURCE_CALCULATOR => 'info',
+                        WhatsappOrder::SOURCE_CALCULATOR, WhatsappOrder::SOURCE_CART => 'info',
                         WhatsappOrder::SOURCE_STORE => 'success',
                         WhatsappOrder::SOURCE_WHATSAPP => 'primary',
                         WhatsappOrder::SOURCE_INSTAGRAM => 'warning',

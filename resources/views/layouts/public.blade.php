@@ -56,6 +56,11 @@
                     <a href="{{ \App\Support\PublicHelper::switchLocaleUrl(request(), 'en') }}" class="{{ $currentLocale === 'en' ? 'text-on-surface font-semibold underline underline-offset-4 decoration-primary' : 'text-primary hover:text-on-surface' }}">EN</a>
                 </div>
 
+                <a href="{{ route('keranjang', ['locale' => $currentLocale]) }}" class="inline-flex items-center gap-1.5 font-label text-xs sm:text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('keranjang') ? 'text-on-surface border-b border-primary' : 'text-on-surface/85 hover:text-primary' }}">
+                    <span>{{ __('ui.keranjang') }}</span>
+                    <span data-lencana-keranjang hidden class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-primary text-on-primary text-xs font-semibold tabular-nums"></span>
+                </a>
+
                 <a href="{{ $contactWaUrl }}" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center justify-center border border-primary text-primary px-4 py-2 rounded-sm font-label text-sm font-medium whitespace-nowrap transition-colors hover:bg-primary hover:text-on-primary">
                     {{ __('ui.nav.contact_us') }}
                 </a>
@@ -73,6 +78,10 @@
                 <a href="{{ route('products.index') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('products.*') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.products') }}</a>
                 <a href="{{ route('wholesale') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('wholesale') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.reseller') }}</a>
                 <a href="{{ route('contact') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('contact') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.contact') }}</a>
+                <a href="{{ route('keranjang', ['locale' => $currentLocale]) }}" class="font-label text-sm font-medium py-1 inline-flex items-center gap-2 {{ request()->routeIs('keranjang') ? 'text-primary' : 'text-on-surface' }}">
+                    <span>{{ __('ui.keranjang') }}</span>
+                    <span data-lencana-keranjang hidden class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-primary text-on-primary text-xs font-semibold tabular-nums"></span>
+                </a>
                 <a href="{{ $contactWaUrl }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center justify-center bg-primary text-on-primary px-4 py-2.5 rounded-sm font-label text-sm font-medium">
                     {{ __('ui.nav.contact_us') }}
                 </a>
@@ -99,6 +108,7 @@
                         <a href="{{ route('products.index') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.products') }}</a>
                         <a href="{{ route('wholesale') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.reseller') }}</a>
                         <a href="{{ route('contact') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.contact') }}</a>
+                        <a href="{{ route('testimoni', ['locale' => $currentLocale]) }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.testimoni_judul') }}</a>
                         <a href="{{ route('privacy') }}" class="text-sm text-on-footer/90 hover:text-on-footer">{{ __('ui.nav.privacy') }}</a>
                     </div>
 

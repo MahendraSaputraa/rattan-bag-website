@@ -439,7 +439,6 @@
                                 wire:model="saleNote"
                                 class="bbh-wa-input"
                             >
-                            <p class="bbh-wa-help">Jangan isi nama atau nomor telepon pembeli.</p>
                             @error('saleNote')
                                 <p class="bbh-wa-error">{{ $message }}</p>
                             @enderror

@@ -444,6 +444,14 @@
                             @enderror
                         </div>
 
+                        <div class="bbh-wa-field">
+                            <label for="wa-sale-stock" style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input id="wa-sale-stock" type="checkbox" wire:model="saleReduceStock">
+                                Kurangi stok otomatis
+                            </label>
+                            <p class="bbh-wa-help">Matikan bila barang dibuat baru atau pre-order.</p>
+                        </div>
+
                         <div class="bbh-wa-sale-actions">
                             <button type="submit" class="bbh-wa-btn-primary bbh-wa-btn-footer">
                                 Simpan Penjualan
@@ -531,14 +539,14 @@
                     @if ($lastConfirmedReminder !== null)
                         <div class="bbh-wa-modal-reminder">
                             <div>
-                                <p style="margin: 0; font-weight: 600;">Pengingat Perbarui Stok:</p>
-                                <p style="margin: 0.125rem 0 0;">"Kurangi stok {{ $lastConfirmedReminder['product_name'] }} sebanyak {{ $lastConfirmedReminder['quantity'] }} unit"</p>
+                                <p style="margin: 0; font-weight: 600;">Penjualan tersimpan</p>
+                                <p style="margin: 0.125rem 0 0;">{{ $lastConfirmedReminder['message'] }}</p>
                             </div>
                             <a
                                 href="{{ $lastConfirmedReminder['update_stock_url'] }}"
                                 class="bbh-wa-btn-primary"
                             >
-                                Perbarui Stok
+                                Lihat Stok
                             </a>
                         </div>
                     @endif

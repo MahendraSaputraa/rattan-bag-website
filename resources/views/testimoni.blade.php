@@ -4,24 +4,22 @@
 
 @section('content')
     <section class="w-full bg-surface pt-10 pb-8">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 border-b border-accent pb-6">
-            <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium block mb-3">
-                {{ __('ui.testimonials.eyebrow') }}
-            </span>
-            <h1 class="font-display text-3xl sm:text-5xl text-on-surface">
-                {{ __('ui.testimoni_judul') }}
-            </h1>
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div class="border-b border-accent pb-6">
+                <span class="font-label text-xs uppercase tracking-[2px] text-primary font-medium block mb-3">
+                    {{ __('ui.testimoni_kecil') }}
+                </span>
+                <h1 class="font-display text-3xl sm:text-5xl text-on-surface">
+                    {{ __('ui.testimoni_judul') }}
+                </h1>
+            </div>
         </div>
     </section>
 
     <section class="w-full bg-surface pb-12 md:pb-14">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
             @if ($testimoni->isNotEmpty())
-                <div class="grid items-stretch gap-6 md:gap-8 md:grid-cols-3">
-                    @foreach ($testimoni as $item)
-                        <x-kartu-testimoni :item="$item" />
-                    @endforeach
-                </div>
+                @include('partials.daftar-testimoni', ['daftar' => $testimoni])
 
                 @if ($testimoni->hasPages())
                     <div class="mt-10">
@@ -120,8 +118,9 @@
                                     required
                                     class="mt-1.5 w-full border border-accent bg-white px-3.5 py-2.5 font-body text-sm text-primary focus:border-primary focus:outline-none"
                                 >
+                                    <option value="" disabled @selected(! old('rating'))>{{ __('ui.testimoni_pilih') }}</option>
                                     @for ($i = 5; $i >= 1; $i--)
-                                        <option value="{{ $i }}" @selected((string) old('rating', '5') === (string) $i)>
+                                        <option value="{{ $i }}" @selected((string) old('rating') === (string) $i)>
                                             {{ str_repeat('★', $i) }} ({{ $i }}/5)
                                         </option>
                                     @endfor

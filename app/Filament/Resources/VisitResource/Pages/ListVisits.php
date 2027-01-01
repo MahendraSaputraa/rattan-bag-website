@@ -48,6 +48,7 @@ class ListVisits extends ListRecords
                     ]);
                 }),
             Action::make('deleteAll')
+                ->authorize(fn (): bool => VisitResource::canDeleteAny())
                 ->label('Hapus Semua Riwayat')
                 ->icon('heroicon-o-trash')
                 ->color('danger')

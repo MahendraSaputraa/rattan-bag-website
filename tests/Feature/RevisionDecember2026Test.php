@@ -142,15 +142,16 @@ class RevisionDecember2026Test extends TestCase
             ->assertSet('saleTotalPaid', 3700000)
             ->call('confirmOrder')
             ->assertDispatched('whatsapp-order-updated')
-            ->assertSee('Kurangi stok Tas Ata Bulat Klasik sebanyak 25 unit')
-            ->assertSee('Perbarui Stok');
+            ->assertSee('Stok Tas Ata Bulat Klasik berkurang 25 unit. Sisa stok 5 unit.')
+            ->assertSee('Lihat Stok');
 
         $order->refresh();
         $this->assertSame(WhatsappOrder::STATUS_CONFIRMED, $order->status);
         $this->assertSame(3700000, $order->total_paid);
         $this->assertSame(now()->toDateString(), $order->sold_at?->toDateString());
         $this->assertNotNull($order->confirmed_at);
-        $this->assertSame(30, $product->fresh()->stock);
+        $this->assertSame(25, $order->stock_deducted);
+        $this->assertSame(5, $product->fresh()->stock);
 
         Livewire::test(MostPurchasedProductsWidget::class, ['pageFilters' => ['period' => Dashboard::PERIOD_1_WEEK]])
             ->assertSee('Tas Ata Bulat Klasik')
@@ -616,11 +617,11 @@ class RevisionDecember2026Test extends TestCase
             'confirmed_at' => now(),
         ]);
 
+        $this->actingAs($admin);
+
         $this->assertFalse(WhatsappOrderResource::canDelete($pending));
         $this->assertFalse(WhatsappOrderResource::canDelete($confirmed));
         $this->assertTrue(WhatsappOrderResource::canDelete($cancelled1));
-
-        $this->actingAs($admin);
 
         Livewire::test(ListWhatsappOrders::class)
             ->assertTableActionVisible('delete', $cancelled1)

@@ -40,16 +40,6 @@ class VisitResource extends Resource
         return false;
     }
 
-    public static function canDelete(Model $record): bool
-    {
-        return true;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return true;
-    }
-
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->valid();

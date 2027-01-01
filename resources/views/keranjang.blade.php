@@ -5,7 +5,7 @@
 @section('content')
     <section class="w-full bg-surface py-10 md:py-14">
         <div
-            class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12"
+            class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12"
             data-keranjang
             data-url="{{ route('keranjang.data', ['locale' => app()->getLocale()]) }}"
         >

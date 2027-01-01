@@ -120,11 +120,7 @@
                     </a>
                 </div>
 
-                <div class="grid items-stretch gap-6 md:gap-8 md:grid-cols-3">
-                    @foreach ($testimonials as $item)
-                        <x-kartu-testimoni :item="$item" />
-                    @endforeach
-                </div>
+                @include('partials.daftar-testimoni', ['daftar' => $testimonials])
             </div>
         </section>
     @endif

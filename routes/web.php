@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\WhatsappOrderController;
 use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\VisitPingController;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,6 +19,20 @@ Route::get('/', function () {
 
     return redirect()->to('/'.$locale);
 });
+
+Route::get('/sitemap.xml', function () {
+    $jalur = collect(['', '/tentang-kami', '/produk', '/testimoni', '/wholesale', '/kontak'])
+        ->merge(Product::query()->active()->pluck('slug')->map(fn (string $slug): string => "/produk/{$slug}"));
+
+    $isi = $jalur
+        ->flatMap(fn (string $j): array => [url("id{$j}"), url("en{$j}")])
+        ->map(fn (string $url): string => '<url><loc>'.e($url).'</loc></url>')
+        ->implode('');
+
+    return response('<?xml version="1.0" encoding="UTF-8"?>'
+        .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$isi.'</urlset>')
+        ->header('Content-Type', 'application/xml');
+})->name('sitemap');
 
 Route::post('/visit/ping', [VisitPingController::class, 'store'])
     ->middleware(['throttle:visit-ping'])

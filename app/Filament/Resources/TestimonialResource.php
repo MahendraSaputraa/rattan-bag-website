@@ -71,7 +71,6 @@ class TestimonialResource extends Resource
                                 2 => '2 Bintang',
                                 1 => '1 Bintang',
                             ])
-                            ->default(5)
                             ->required(),
                         Select::make('product_id')
                             ->label('Produk yang Dibeli')
@@ -143,6 +142,10 @@ class TestimonialResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('created_at')
+                    ->label('Tanggal')
+                    ->date('d M Y')
+                    ->sortable(),
                 TextColumn::make('buyer_name')
                     ->label('Nama')
                     ->searchable()

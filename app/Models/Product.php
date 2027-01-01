@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CatatAktivitas;
 use App\Models\Concerns\HasBilingualAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
+    use CatatAktivitas;
     use HasBilingualAttributes;
     use HasFactory;
 
@@ -53,8 +55,15 @@ class Product extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Product $product): void {
+        static::deleting(function (Product $product): ?bool {
+            // Catatan pesanan dan penjualan harus tetap tersimpan
+            if ($product->whatsappOrders()->exists()) {
+                return false;
+            }
+
             $product->images()->get()->each->delete();
+
+            return null;
         });
     }
 

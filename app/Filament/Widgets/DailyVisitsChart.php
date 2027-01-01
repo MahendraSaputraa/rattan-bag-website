@@ -33,6 +33,15 @@ class DailyVisitsChart extends ChartWidget
         return 'line';
     }
 
+    protected function getOptions(): array
+    {
+        return [
+            'scales' => [
+                'y' => ['beginAtZero' => true, 'ticks' => ['precision' => 0]],
+            ],
+        ];
+    }
+
     protected function getData(): array
     {
         $resolved = Dashboard::resolvePeriod($this->pageFilters['period'] ?? null);
@@ -53,7 +62,7 @@ class DailyVisitsChart extends ChartWidget
             for ($i = 6; $i >= 0; $i--) {
                 $date = Carbon::today()->subDays($i);
                 $key = $date->format('Y-m-d');
-                $labels[] = $date->format('d M');
+                $labels[] = $date->translatedFormat('j M');
                 $counts[] = isset($grouped[$key]) ? $grouped[$key]->count() : 0;
             }
         } elseif ($grouping === 'week') {
@@ -62,7 +71,7 @@ class DailyVisitsChart extends ChartWidget
             for ($i = 25; $i >= 0; $i--) {
                 $weekStart = Carbon::now()->subWeeks($i)->startOfWeek();
                 $key = $weekStart->format('Y-m-d');
-                $labels[] = $weekStart->format('d M');
+                $labels[] = $weekStart->translatedFormat('j M');
                 $counts[] = isset($grouped[$key]) ? $grouped[$key]->count() : 0;
             }
         } else {
@@ -72,7 +81,7 @@ class DailyVisitsChart extends ChartWidget
             for ($i = $monthsBack; $i >= 0; $i--) {
                 $month = Carbon::now()->subMonths($i)->startOfMonth();
                 $key = $month->format('Y-m');
-                $labels[] = $month->format('M Y');
+                $labels[] = $month->translatedFormat('M Y');
                 $counts[] = isset($grouped[$key]) ? $grouped[$key]->count() : 0;
             }
         }

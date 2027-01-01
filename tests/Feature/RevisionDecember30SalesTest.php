@@ -67,22 +67,24 @@ class RevisionDecember30SalesTest extends TestCase
                 'total_paid' => 1100000,
                 'sold_at' => now()->toDateString(),
                 'sales_note' => 'Diskon tambahan dari pemilik',
+                'kurangi_stok' => true,
             ])
             ->assertHasNoTableActionErrors()
-            ->assertNotified('Pengingat Perbarui Stok');
+            ->assertNotified('Penjualan tersimpan');
 
         $order->refresh();
         $this->assertSame(WhatsappOrder::STATUS_CONFIRMED, $order->status);
         $this->assertSame(10, $order->quantity);
+        $this->assertSame(10, $order->stock_deducted);
         $this->assertSame(1200000, $order->estimated_total);
         $this->assertSame(1100000, $order->total_paid);
         $this->assertSame(now()->toDateString(), $order->sold_at?->toDateString());
         $this->assertSame('Diskon tambahan dari pemilik', $order->sales_note);
         $this->assertNotNull($order->confirmed_at);
 
-        // Product catalog price & stock remain untouched
+        // Product catalog price remains untouched and stock is automatically deducted
         $this->assertSame(150000, $product->fresh()->price);
-        $this->assertSame(25, $product->fresh()->stock);
+        $this->assertSame(15, $product->fresh()->stock);
 
         // PendapatanWidget counts deal price Rp 1.100.000, not Rp 1.200.000
         Livewire::test(PendapatanWidget::class, ['pageFilters' => ['period' => Dashboard::PERIOD_1_WEEK]])
@@ -150,15 +152,16 @@ class RevisionDecember30SalesTest extends TestCase
             ->call('confirmOrder')
             ->assertHasNoErrors()
             ->assertDispatched('whatsapp-order-updated')
-            ->assertSee('Kurangi stok Tas Anyaman Ata Kendang Batok sebanyak 8 unit');
+            ->assertSee('Stok Tas Anyaman Ata Kendang Batok berkurang 8 unit. Sisa stok 12 unit.');
 
         $order->refresh();
         $this->assertSame(WhatsappOrder::STATUS_CONFIRMED, $order->status);
         $this->assertSame(8, $order->quantity);
+        $this->assertSame(8, $order->stock_deducted);
         $this->assertSame(1200000, $order->estimated_total);
         $this->assertSame(950000, $order->total_paid);
         $this->assertSame('Negosiasi chat WA', $order->sales_note);
-        $this->assertSame(20, $product->fresh()->stock);
+        $this->assertSame(12, $product->fresh()->stock);
     }
 
     public function test_item_3_edit_and_cancel_confirmed_sale_updates_dashboard_revenue_and_best_sellers(): void
@@ -256,13 +259,15 @@ class RevisionDecember30SalesTest extends TestCase
                 'sold_at' => now()->toDateString(),
                 'total_paid' => 200000,
                 'sales_note' => 'Beli langsung di bengkel',
+                'kurangi_stok' => true,
             ])
             ->assertHasNoActionErrors()
-            ->assertNotified('Penjualan tersimpan. Jangan lupa perbarui stok.');
+            ->assertNotified('Penjualan tersimpan');
 
         $this->assertDatabaseHas('whatsapp_orders', [
             'product_id' => $product->id,
             'quantity' => 2,
+            'stock_deducted' => 2,
             'estimated_total' => 200000,
             'total_paid' => 200000,
             'source' => WhatsappOrder::SOURCE_STORE,
@@ -271,8 +276,8 @@ class RevisionDecember30SalesTest extends TestCase
             'locale' => 'id',
         ]);
 
-        // Stock and price untouched
-        $this->assertSame(15, $product->fresh()->stock);
+        // Stock deducted automatically and catalog price untouched
+        $this->assertSame(13, $product->fresh()->stock);
         $this->assertSame(100000, $product->fresh()->price);
 
         // Menu & page title + new columns & source badge

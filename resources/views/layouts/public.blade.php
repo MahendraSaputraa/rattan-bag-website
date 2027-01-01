@@ -11,6 +11,7 @@
         @yield('meta_extra')
     @endif
     <title>@yield('title', __('ui.brand') . ' — ' . __('ui.tagline'))</title>
+    @include('partials.meta')
     <link rel="alternate" hreflang="id" href="{{ \App\Support\PublicHelper::switchLocaleUrl(request(), 'id') }}">
     <link rel="alternate" hreflang="en" href="{{ \App\Support\PublicHelper::switchLocaleUrl(request(), 'en') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +32,7 @@
                 <img src="{{ asset('images/brand/logo.png') }}" alt="{{ __('ui.brand') }}" class="h-10 sm:h-12 w-auto object-contain">
             </a>
 
-            <nav aria-label="{{ __('ui.nav.navigation_title') }}" class="hidden md:flex items-center gap-7">
+            <nav aria-label="{{ __('ui.nav.navigation_title') }}" class="hidden lg:flex items-center gap-5 xl:gap-7">
                 <a href="{{ route('home') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('home') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
                     {{ __('ui.nav.home') }}
                 </a>
@@ -40,6 +41,9 @@
                 </a>
                 <a href="{{ route('products.index') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('products.*') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
                     {{ __('ui.nav.products') }}
+                </a>
+                <a href="{{ route('testimoni') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('testimoni') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
+                    {{ __('ui.testimoni_menu') }}
                 </a>
                 <a href="{{ route('wholesale') }}" class="font-label text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('wholesale') ? 'text-on-surface border-b border-primary' : 'text-on-surface/80 hover:text-primary' }}">
                     {{ __('ui.nav.reseller') }}
@@ -56,26 +60,31 @@
                     <a href="{{ \App\Support\PublicHelper::switchLocaleUrl(request(), 'en') }}" class="{{ $currentLocale === 'en' ? 'text-on-surface font-semibold underline underline-offset-4 decoration-primary' : 'text-primary hover:text-on-surface' }}">EN</a>
                 </div>
 
-                <a href="{{ route('keranjang', ['locale' => $currentLocale]) }}" class="inline-flex items-center gap-1.5 font-label text-xs sm:text-sm font-medium pb-0.5 transition-colors {{ request()->routeIs('keranjang') ? 'text-on-surface border-b border-primary' : 'text-on-surface/85 hover:text-primary' }}">
-                    <span>{{ __('ui.keranjang') }}</span>
-                    <span data-lencana-keranjang hidden class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-primary text-on-primary text-xs font-semibold tabular-nums"></span>
+                <a href="{{ route('keranjang') }}" aria-label="{{ __('ui.keranjang') }}" title="{{ __('ui.keranjang') }}" class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center transition-colors {{ request()->routeIs('keranjang') ? 'text-primary' : 'text-on-surface hover:text-primary' }}">
+                    <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 4h2l2.4 11h10.2L20 7H6"/>
+                        <circle cx="9" cy="19.5" r="1.4"/>
+                        <circle cx="16" cy="19.5" r="1.4"/>
+                    </svg>
+                    <span data-lencana-keranjang hidden class="absolute right-0 top-0 min-w-5 rounded-full bg-primary px-1 text-center text-xs leading-5 text-on-primary font-semibold tabular-nums"></span>
                 </a>
 
                 <a href="{{ $contactWaUrl }}" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center justify-center border border-primary text-primary px-4 py-2 rounded-sm font-label text-sm font-medium whitespace-nowrap transition-colors hover:bg-primary hover:text-on-primary">
                     {{ __('ui.nav.contact_us') }}
                 </a>
 
-                <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden inline-flex items-center justify-center border border-accent px-3 py-1.5 rounded-sm text-sm font-medium text-on-surface">
+                <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden inline-flex items-center justify-center border border-accent px-3 py-1.5 rounded-sm text-sm font-medium text-on-surface">
                     {{ __('ui.nav.menu') }}
                 </button>
             </div>
         </div>
 
-        <div id="mobile-menu" class="hidden md:hidden border-t border-accent bg-surface px-5 py-4">
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-accent bg-surface px-5 py-4">
             <nav class="flex flex-col gap-3">
                 <a href="{{ route('home') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('home') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.home') }}</a>
                 <a href="{{ route('about') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('about') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.about') }}</a>
                 <a href="{{ route('products.index') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('products.*') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.products') }}</a>
+                <a href="{{ route('testimoni') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('testimoni') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.testimoni_menu') }}</a>
                 <a href="{{ route('wholesale') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('wholesale') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.reseller') }}</a>
                 <a href="{{ route('contact') }}" class="font-label text-sm font-medium py-1 {{ request()->routeIs('contact') ? 'text-primary' : 'text-on-surface' }}">{{ __('ui.nav.contact') }}</a>
                 <a href="{{ route('keranjang', ['locale' => $currentLocale]) }}" class="font-label text-sm font-medium py-1 inline-flex items-center gap-2 {{ request()->routeIs('keranjang') ? 'text-primary' : 'text-on-surface' }}">

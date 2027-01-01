@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\WhatsappOrderResource\Pages;
 use App\Filament\Support\FormPenjualan;
+use App\Models\Product;
 use App\Models\WhatsappOrder;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -16,6 +17,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class WhatsappOrderResource extends Resource
 {
@@ -39,16 +41,6 @@ class WhatsappOrderResource extends Resource
     public static function canEdit(Model $record): bool
     {
         return false;
-    }
-
-    public static function canDelete(Model $record): bool
-    {
-        return $record instanceof WhatsappOrder && $record->status === WhatsappOrder::STATUS_CANCELLED;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return true;
     }
 
     public static function getNavigationBadge(): ?string
@@ -176,19 +168,35 @@ class WhatsappOrderResource extends Resource
                             ?? FormPenjualan::hargaNormal($record->product_id, $record->quantity),
                         'sold_at' => now()->toDateString(),
                         'sales_note' => $record->sales_note,
+                        'kurangi_stok' => true,
                     ])
                     ->schema(FormPenjualan::isian())
                     ->action(function (array $data, WhatsappOrder $record): void {
-                        $record->update([
-                            'quantity' => (int) $data['quantity'],
-                            'total_paid' => (int) $data['total_paid'],
-                            'sold_at' => $data['sold_at'],
-                            'sales_note' => FormPenjualan::normalizeNote($data['sales_note'] ?? null),
-                            'status' => WhatsappOrder::STATUS_CONFIRMED,
-                            'confirmed_at' => now(),
-                        ]);
+                        $saved = DB::transaction(function () use ($data, $record): ?WhatsappOrder {
+                            Product::query()->lockForUpdate()->find($record->product_id);
+                            $order = WhatsappOrder::query()->lockForUpdate()->find($record->getKey());
 
-                        FormPenjualan::notifyUpdateStock($record);
+                            if (! $order || $order->status !== WhatsappOrder::STATUS_PENDING) {
+                                return null;
+                            }
+
+                            $order->update([
+                                'quantity' => (int) $data['quantity'],
+                                'total_paid' => (int) $data['total_paid'],
+                                'sold_at' => $data['sold_at'],
+                                'sales_note' => FormPenjualan::normalizeNote($data['sales_note'] ?? null),
+                                'status' => WhatsappOrder::STATUS_CONFIRMED,
+                                'confirmed_at' => now(),
+                            ]);
+
+                            $order->aturStok(! empty($data['kurangi_stok']) ? $order->quantity : 0);
+
+                            return $order;
+                        });
+
+                        if ($saved) {
+                            FormPenjualan::notifyStok($saved);
+                        }
                     }),
                 Action::make('cancel')
                     ->label('Batal')
@@ -223,20 +231,41 @@ class WhatsappOrderResource extends Resource
                             ?? $record->confirmed_at?->toDateString()
                             ?? now()->toDateString(),
                         'sales_note' => $record->sales_note,
+                        'kurangi_stok' => $record->stock_deducted > 0,
                     ])
                     ->schema(FormPenjualan::isian())
                     ->action(function (array $data, WhatsappOrder $record): void {
-                        $record->update([
-                            'quantity' => (int) $data['quantity'],
-                            'total_paid' => (int) $data['total_paid'],
-                            'sold_at' => $data['sold_at'],
-                            'sales_note' => FormPenjualan::normalizeNote($data['sales_note'] ?? null),
-                        ]);
+                        $saved = DB::transaction(function () use ($data, $record): ?WhatsappOrder {
+                            Product::query()->lockForUpdate()->find($record->product_id);
+                            $order = WhatsappOrder::query()->lockForUpdate()->find($record->getKey());
 
-                        Notification::make()
-                            ->success()
-                            ->title('Data penjualan berhasil diperbarui')
-                            ->send();
+                            if (! $order || $order->status !== WhatsappOrder::STATUS_CONFIRMED) {
+                                return null;
+                            }
+
+                            $order->update([
+                                'quantity' => (int) $data['quantity'],
+                                'total_paid' => (int) $data['total_paid'],
+                                'sold_at' => $data['sold_at'],
+                                'sales_note' => FormPenjualan::normalizeNote($data['sales_note'] ?? null),
+                            ]);
+
+                            // Stok hanya disesuaikan bila jumlah atau pilihannya berubah
+                            $kurangi = (bool) ($data['kurangi_stok'] ?? false);
+                            if ($order->wasChanged('quantity') || $kurangi !== ($order->stock_deducted > 0)) {
+                                $order->aturStok($kurangi ? $order->quantity : 0);
+                            }
+
+                            return $order;
+                        });
+
+                        if ($saved) {
+                            Notification::make()
+                                ->success()
+                                ->title('Data penjualan berhasil diperbarui')
+                                ->body(FormPenjualan::keteranganStok($saved))
+                                ->send();
+                        }
                     }),
                 Action::make('batalkanPenjualan')
                     ->label('Batalkan')
@@ -248,15 +277,28 @@ class WhatsappOrderResource extends Resource
                     ->modalSubmitActionLabel('Ya, Batalkan')
                     ->visible(fn (WhatsappOrder $record): bool => $record->status === WhatsappOrder::STATUS_CONFIRMED)
                     ->action(function (WhatsappOrder $record): void {
-                        $record->update([
-                            'status' => WhatsappOrder::STATUS_CANCELLED,
-                        ]);
+                        $dikembalikan = DB::transaction(function () use ($record): ?int {
+                            Product::query()->lockForUpdate()->find($record->product_id);
+                            $order = WhatsappOrder::query()->lockForUpdate()->find($record->getKey());
 
-                        Notification::make()
-                            ->info()
-                            ->title('Penjualan dibatalkan')
-                            ->body('Nilainya tidak lagi dihitung dalam total pendapatan.')
-                            ->send();
+                            if (! $order || $order->status !== WhatsappOrder::STATUS_CONFIRMED) {
+                                return null;
+                            }
+
+                            $order->update([
+                                'status' => WhatsappOrder::STATUS_CANCELLED,
+                            ]);
+
+                            return $order->aturStok(0);
+                        });
+
+                        if ($dikembalikan !== null) {
+                            Notification::make()
+                                ->info()
+                                ->title('Penjualan dibatalkan')
+                                ->body("Nilainya tidak lagi dihitung dalam total pendapatan. Stok dikembalikan {$dikembalikan} unit.")
+                                ->send();
+                        }
                     }),
                 DeleteAction::make()
                     ->label('Hapus')
@@ -265,6 +307,7 @@ class WhatsappOrderResource extends Resource
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('deleteCancelledSelected')
+                        ->authorize(fn (): bool => static::canDeleteAny())
                         ->label('Hapus Pesanan Batal Terpilih')
                         ->icon('heroicon-o-trash')
                         ->color('danger')

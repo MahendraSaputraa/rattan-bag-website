@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CatatAktivitas;
 use App\Models\Concerns\HasBilingualAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Testimonial extends Model
 {
+    use CatatAktivitas;
     use HasBilingualAttributes;
 
     public const STATUS_PENDING = 'menunggu';

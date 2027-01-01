@@ -32,6 +32,11 @@ class ManageWholesaleSettings extends Page
      */
     public ?array $data = [];
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->pemilik() ?? false;
+    }
+
     public function mount(): void
     {
         $this->data = [

@@ -39,8 +39,8 @@ class RevisionDecember27Part2Test extends TestCase
                 ->getContent();
 
             $narrativeHeading = str_starts_with($prefix, '/en/')
-                ? 'Cultural Story &amp; Weaving Process'
-                : 'Narasi Budaya &amp; Proses Anyaman';
+                ? 'Story &amp; Making Process'
+                : 'Cerita &amp; Proses Pembuatan';
             $narrativePos = strpos($zeroHtml, $narrativeHeading);
             $this->assertNotFalse($narrativePos);
             $gridStartPos = strrpos(substr($zeroHtml, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');
@@ -71,8 +71,8 @@ class RevisionDecember27Part2Test extends TestCase
                 ->getContent();
 
             $narrativeHeading = str_starts_with($prefix, '/en/')
-                ? 'Cultural Story &amp; Weaving Process'
-                : 'Narasi Budaya &amp; Proses Anyaman';
+                ? 'Story &amp; Making Process'
+                : 'Cerita &amp; Proses Pembuatan';
             $narrativePos = strpos($singleHtml, $narrativeHeading);
             $this->assertNotFalse($narrativePos);
             $gridStartPos = strrpos(substr($singleHtml, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');
@@ -123,8 +123,8 @@ class RevisionDecember27Part2Test extends TestCase
             $this->assertStringNotContainsString('max-w-3xl', $html);
 
             $narrativeHeading = str_starts_with($prefix, '/en/')
-                ? 'Cultural Story &amp; Weaving Process'
-                : 'Narasi Budaya &amp; Proses Anyaman';
+                ? 'Story &amp; Making Process'
+                : 'Cerita &amp; Proses Pembuatan';
             $narrativePos = strpos($html, $narrativeHeading);
             $this->assertNotFalse($narrativePos);
             $gridStartPos = strrpos(substr($html, 0, $narrativePos), 'md:grid-cols-[2fr_3fr]');

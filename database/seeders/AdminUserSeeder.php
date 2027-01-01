@@ -15,6 +15,8 @@ class AdminUserSeeder extends Seeder
                 'name' => env('ADMIN_NAME', 'Admin BaliBeli Handycraft'),
                 'password' => env('ADMIN_PASSWORD', 'AdminRotan2026!'),
                 'is_admin' => true,
+                'role' => User::ROLE_OWNER,
+                'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );

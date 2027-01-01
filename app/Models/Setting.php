@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CatatAktivitas;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class Setting extends Model
 {
+    use CatatAktivitas;
+
     public const CREATED_AT = null;
 
     protected $primaryKey = 'key';

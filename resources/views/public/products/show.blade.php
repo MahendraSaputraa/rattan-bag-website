@@ -1,6 +1,10 @@
 @extends('layouts.public')
 
 @section('title', $product->translated('name') . ' — ' . __('ui.brand'))
+@section('deskripsi', \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($product->translated('description')), 150))
+@if ($product->images->isNotEmpty())
+    @section('gambar', url($product->images->first()->url()))
+@endif
 
 @section('content')
     @php

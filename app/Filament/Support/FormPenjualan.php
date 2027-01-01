@@ -10,6 +10,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -50,6 +51,10 @@ class FormPenjualan
             TextInput::make('sales_note')
                 ->label('Catatan (opsional)')
                 ->maxLength(150),
+            Toggle::make('kurangi_stok')
+                ->label('Kurangi stok otomatis')
+                ->default(true)
+                ->helperText('Matikan bila barang dibuat baru atau pre-order.'),
         ];
     }
 
@@ -64,7 +69,7 @@ class FormPenjualan
             $set('total_paid', self::hargaNormal($get('product_id'), $get('quantity')));
         };
 
-        [$jumlah, $tanggal, $total, $catatan] = self::isian();
+        [$jumlah, $tanggal, $total, $catatan, $kurangiStok] = self::isian();
 
         return [
             Select::make('product_id')
@@ -85,6 +90,7 @@ class FormPenjualan
             $tanggal,
             $total->helperText('Total terisi otomatis dari harga normal × jumlah dan bisa diganti. Isi harga deal tanpa ongkos kirim.'),
             $catatan,
+            $kurangiStok,
         ];
     }
 
@@ -107,23 +113,33 @@ class FormPenjualan
         return $trimmed === '' ? null : $trimmed;
     }
 
-    public static function notifyUpdateStock(WhatsappOrder $order): void
+    public static function notifyStok(WhatsappOrder $order): void
     {
-        $productName = $order->product?->name_id ?? 'Produk';
-        $updateStockUrl = ProductResource::getUrl('index', ['update_stock' => $order->product_id]);
-
         Notification::make()
-            ->warning()
-            ->title('Pengingat Perbarui Stok')
-            ->body("Kurangi stok {$productName} sebanyak {$order->quantity} unit")
-            ->persistent()
+            ->success()
+            ->title('Penjualan tersimpan')
+            ->body(self::keteranganStok($order))
             ->actions([
                 Action::make('updateStock')
-                    ->label('Perbarui Stok')
+                    ->label('Lihat Stok')
                     ->button()
-                    ->color('warning')
-                    ->url($updateStockUrl),
+                    ->color('gray')
+                    ->url(ProductResource::getUrl('index', ['update_stock' => $order->product_id])),
             ])
             ->send();
+    }
+
+    public static function keteranganStok(WhatsappOrder $order): string
+    {
+        $produk = Product::query()->find($order->product_id);
+        $nama = $produk?->name_id ?? 'Produk';
+        $sisa = $produk?->stock ?? 0;
+        $deducted = (int) ($order->stock_deducted ?? 0);
+
+        return match (true) {
+            $deducted === 0 => "Stok {$nama} tidak dikurangi. Sisa stok {$sisa} unit.",
+            $deducted < $order->quantity => "Stok {$nama} hanya berkurang {$deducted} dari {$order->quantity} unit karena stoknya habis.",
+            default => "Stok {$nama} berkurang {$deducted} unit. Sisa stok {$sisa} unit.",
+        };
     }
 }

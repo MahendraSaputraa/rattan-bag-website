@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
             ->brandName('BaliBeli Handycraft')
             ->colors([
                 'primary' => Color::hex('#8B5E3C'),
@@ -61,7 +62,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::BODY_END,
-                fn (): string => auth()->check() && auth()->user()?->is_admin
+                fn (): string => auth()->check() && auth()->user()?->adminAktif()
                     ? Blade::render("@livewire('admin.whatsapp-order-confirmation-modal')")
                     : '',
             );

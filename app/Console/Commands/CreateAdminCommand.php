@@ -48,6 +48,8 @@ class CreateAdminCommand extends Command
                 'name' => $name,
                 'password' => $password,
                 'is_admin' => true,
+                'role' => User::ROLE_OWNER,
+                'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );

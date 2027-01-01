@@ -3,8 +3,15 @@
 namespace App\Providers;
 
 use App\Livewire\Admin\WhatsappOrderConfirmationModal;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Testimonial;
+use App\Models\Visit;
+use App\Models\WhatsappOrder;
+use App\Policies\HapusPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
     {
         if (app()->environment('production')) {
             URL::forceScheme('https');
+        }
+
+        foreach ([Product::class, Category::class, Testimonial::class, WhatsappOrder::class, Visit::class] as $model) {
+            Gate::policy($model, HapusPolicy::class);
         }
 
         RateLimiter::for('visit-ping', function (Request $request) {

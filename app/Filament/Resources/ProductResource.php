@@ -47,6 +47,11 @@ class ProductResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withExists('whatsappOrders');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -237,7 +242,7 @@ class ProductResource extends Resource
                 ToggleColumn::make('is_favorite')
                     ->label('Favorit')
                     ->sortable()
-                    ->authorize(fn (): bool => (bool) auth()->user()?->is_admin)
+                    ->authorize(fn (): bool => (bool) auth()->user()?->adminAktif())
                     ->updateStateUsing(function (Product $record, mixed $state): mixed {
                         $nextState = (bool) $state;
 
@@ -276,7 +281,7 @@ class ProductResource extends Resource
                     ->type('number')
                     ->rules(['nullable', 'integer', 'min:1'])
                     ->sortable()
-                    ->authorize(fn (): bool => (bool) auth()->user()?->is_admin),
+                    ->authorize(fn (): bool => (bool) auth()->user()?->adminAktif()),
                 TextColumn::make('stock_updated_at')
                     ->label('Stok Diperbarui')
                     ->dateTime('d M Y H:i')
